@@ -1388,8 +1388,8 @@
       const pierMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xa2acb8, roughness: 0.92 });
 
       for (const item of elevatedItems) {
-        const pts = item.p.filter(([x, z]) => Math.abs(x) <= 135 && Math.abs(z) <= 95);
-        if (pts.length < 2) continue;
+        const rawPts = item.p;
+        if (rawPts.length < 2) continue;
         const isTrunk = item.t === 'trunk';
         const isOverpass = item.n && item.n.includes('陸橋');
         const deckW = isTrunk ? 3.2 : (isOverpass ? 2.6 : 1.9);
@@ -1397,18 +1397,20 @@
         const girderH = isTrunk ? 0.48 : 0.34;
         const railH = isTrunk ? 0.42 : 0.30;
 
-        // 細分長段（如臺61線）讓橋墩均勻分布且路面貼合地形高差
-        const densePts = [];
-        for (let i = 0; i < pts.length - 1; i++) {
-          const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
+        // 先依原始完整路段細分再裁切島嶼邊界，避免臺61線高架橋在半空中變成斷橋！
+        const allDense = [];
+        for (let i = 0; i < rawPts.length - 1; i++) {
+          const [x1, z1] = rawPts[i], [x2, z2] = rawPts[i + 1];
           const segLen = Math.hypot(x2 - x1, z2 - z1);
           const steps = Math.max(1, Math.ceil(segLen / 9.0));
           for (let k = 0; k < steps; k++) {
             const t = k / steps;
-            densePts.push([x1 + (x2 - x1) * t, z1 + (z2 - z1) * t]);
+            allDense.push([x1 + (x2 - x1) * t, z1 + (z2 - z1) * t]);
           }
         }
-        densePts.push(pts[pts.length - 1]);
+        allDense.push(rawPts[rawPts.length - 1]);
+        const densePts = allDense.filter(([x, z]) => Math.abs(x) <= 130 && Math.abs(z) <= 92);
+        if (densePts.length < 2) continue;
 
         const getElev = (idx) => {
           if (isTrunk) return maxElev;
