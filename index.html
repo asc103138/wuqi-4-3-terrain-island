@@ -67,26 +67,39 @@
     .map-label.center-school .label-dot { background: #ffd13b; }
     .hud-header {
       position: fixed; top: 12px; left: 12px;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(6px);
-      border: 2px solid #244763;
-      border-radius: 12px;
-      padding: 10px 14px;
-      width: 310px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      background: linear-gradient(155deg, #ffffff 0%, #f5f8fa 42%, #e8eff5 82%, #dce6ef 100%);
+      border: 1.5px solid rgba(36, 71, 99, 0.28);
+      border-radius: 22px;
+      padding: 12px 15px;
+      width: 314px;
+      box-shadow:
+        -6px -6px 12px rgba(255, 255, 255, 0.72),
+        8px 12px 22px rgba(20, 44, 64, 0.22),
+        2px 4px 8px rgba(20, 44, 64, 0.14),
+        inset 2px 2px 3px rgba(255, 255, 255, 0.96),
+        inset -3px -4px 8px rgba(36, 71, 99, 0.16);
       pointer-events: none;
       z-index: 20;
     }
-    .hud-header h1 { font-size: 16px; color: #16324a; margin-bottom: 4px; }
+    .hud-header h1 {
+      font-size: 16px; color: #16324a; margin-bottom: 4px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
     .hud-header .subtitle { font-size: 11.5px; color: #445c70; line-height: 1.35; margin-bottom: 8px; }
     .zone-card {
-      background: #edf5fb;
-      border: 1.5px solid #356a94;
-      border-radius: 8px;
-      padding: 6px 10px;
-      margin-bottom: 6px;
+      background: linear-gradient(160deg, #dde7f0 0%, #edf3f8 100%);
+      border: 1px solid rgba(53, 106, 148, 0.25);
+      border-radius: 14px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      box-shadow:
+        inset 3px 4px 8px rgba(36, 71, 99, 0.22),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.92);
     }
-    .zone-card-title { font-size: 13.5px; font-weight: 700; color: #133957; }
+    .zone-card-title {
+      font-size: 13.5px; font-weight: 700; color: #133957;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
     .zone-card-desc { font-size: 11.5px; color: #365670; margin-top: 2px; }
     .profile-bar-wrap { margin-top: 4px; }
     .profile-labels {
@@ -94,16 +107,17 @@
       font-size: 10.5px; color: #3e586e; margin-bottom: 3px;
     }
     .profile-bar {
-      position: relative; height: 8px; border-radius: 99px;
+      position: relative; height: 9px; border-radius: 99px;
       background: linear-gradient(90deg, #3b8ec2 0%, #7eb97a 32%, #c9966b 50%, #7eb97a 70%, #3d7a55 100%);
-      border: 1px solid rgba(0,0,0,0.2);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.9);
     }
     .profile-dot {
       position: absolute; top: 50%; left: 50%;
-      width: 13px; height: 13px; border-radius: 50%;
-      background: #d9383a; border: 2px solid #fff;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ff9b8a 0%, #d9383a 65%, #991b1b 100%);
+      border: 2px solid #fff;
       transform: translate(-50%, -50%);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+      box-shadow: 0 2px 6px rgba(217, 56, 58, 0.45);
     }
 
     /* 頂部模式切換與導覽列 */
@@ -205,37 +219,63 @@
       .mode-goo-droplet, .mode-goo-lead { display: none; }
     }
     .nav-bar {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
-      background: rgba(255, 255, 255, 0.88);
-      padding: 6px 10px; border-radius: 12px;
-      border: 1.5px solid #244763;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+      background: linear-gradient(160deg, #dde7f0 0%, #edf4f9 100%);
+      padding: 6px 10px; border-radius: 999px;
+      border: 1.5px solid rgba(36, 71, 99, 0.28);
+      box-shadow:
+        inset 3px 4px 8px rgba(36, 71, 99, 0.22),
+        inset -3px -3px 7px rgba(255, 255, 255, 0.92),
+        0 6px 14px rgba(20, 44, 64, 0.14);
     }
     .nav-btn {
-      border: 1px solid #3c698e; border-radius: 8px;
-      background: #fff; color: #183a54;
-      font-size: 12.5px; font-weight: 700; padding: 5px 10px;
+      border: 1px solid rgba(60, 105, 142, 0.24); border-radius: 999px;
+      background: linear-gradient(160deg, #ffffff 0%, #edf3f8 100%);
+      color: #183a54;
+      font-size: 12.5px; font-weight: 700; padding: 6px 12px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow:
+        -2px -2px 5px rgba(255, 255, 255, 0.9),
+        3px 4px 8px rgba(20, 44, 64, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 4px rgba(36, 71, 99, 0.12);
       cursor: pointer;
     }
-    .nav-btn:hover { background: #e8f3fc; }
+    .nav-btn:hover {
+      background: linear-gradient(160deg, #ffffff 0%, #dfeefb 100%);
+      transform: translateY(-1px);
+    }
 
     .top-right-actions {
       position: fixed; top: 12px; right: 12px;
       max-width: 34vw;
-      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 7px; z-index: 30;
     }
     .progress-badge {
-      background: rgba(255, 255, 255, 0.94); color: #16324a;
-      border: 2px solid #244763; border-radius: 12px;
-      font-size: 13.5px; font-weight: 700; padding: 8px 12px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      background: linear-gradient(160deg, #ffffff 0%, #eaf1f7 100%);
+      color: #16324a;
+      border: 1.5px solid rgba(36, 71, 99, 0.28);
+      border-radius: 999px;
+      font-size: 13.5px; font-weight: 700; padding: 9px 14px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+      box-shadow:
+        -4px -4px 8px rgba(255, 255, 255, 0.72),
+        5px 7px 14px rgba(20, 44, 64, 0.22),
+        inset 1px 2px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(36, 71, 99, 0.16);
     }
     .notes-btn {
-      background: #e07a2e; color: #fff;
-      border: 2px solid #fff; border-radius: 12px;
-      font-size: 14px; font-weight: 700; padding: 9px 14px;
+      background: radial-gradient(circle at 32% 24%, #ffb27a 0%, #f08334 36%, #e0651c 74%, #b84a0b 100%);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: 999px;
+      font-size: 14px; font-weight: 700; padding: 9px 15px;
+      text-shadow: 0 1px 2px rgba(120, 40, 0, 0.55);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+      box-shadow:
+        -3px -3px 7px rgba(255, 255, 255, 0.65),
+        5px 8px 16px rgba(180, 75, 15, 0.34),
+        inset 1px 2px 3px rgba(255, 255, 255, 0.65),
+        inset -3px -4px 8px rgba(140, 45, 0, 0.42);
     }
     .map-label.resident-label {
       background: rgba(255, 248, 225, 0.95);
@@ -255,11 +295,17 @@
     /* 步行走近交談大按鈕 */
     .talk-prompt-btn {
       position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
-      background: #e07a2e; color: #fff;
-      border: 3px solid #fff; border-radius: 16px;
-      font-size: 18px; font-weight: 700; padding: 12px 24px;
+      background: radial-gradient(circle at 32% 24%, #ffb27a 0%, #f08334 36%, #e0651c 74%, #b84a0b 100%);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.8); border-radius: 999px;
+      font-size: 18px; font-weight: 700; padding: 12px 26px;
+      text-shadow: 0 1px 3px rgba(120, 40, 0, 0.58);
       cursor: pointer; display: none; z-index: 35;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+      box-shadow:
+        -4px -4px 10px rgba(255, 255, 255, 0.55),
+        8px 12px 24px rgba(180, 75, 15, 0.42),
+        inset 2px 3px 4px rgba(255, 255, 255, 0.65),
+        inset -4px -5px 10px rgba(140, 45, 0, 0.44);
     }
 
     /* 對話框 */
@@ -384,14 +430,20 @@
 
     /* 測驗按鈕與測驗彈窗 */
     .quiz-launch-btn {
-      background: #64748b; color: #fff;
-      border: 2px solid #fff; border-radius: 12px;
-      font-size: 14px; font-weight: 700; padding: 9px 14px;
+      background: linear-gradient(160deg, #8394a8 0%, #64748b 58%, #475569 100%);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: 999px;
+      font-size: 14px; font-weight: 700; padding: 9px 15px;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+      box-shadow:
+        -3px -3px 7px rgba(255, 255, 255, 0.65),
+        5px 8px 16px rgba(51, 65, 85, 0.28),
+        inset 1px 2px 3px rgba(255, 255, 255, 0.52),
+        inset -3px -4px 8px rgba(15, 23, 42, 0.35);
     }
     .quiz-launch-btn.unlocked {
-      background: #2f855a;
+      background: radial-gradient(circle at 32% 24%, #6ee7b7 0%, #2f855a 65%, #166534 100%);
     }
     .quiz-modal {
       position: fixed; inset: 0; background: rgba(15, 32, 46, 0.65);
@@ -444,14 +496,21 @@
       border: 2px solid #244763; border-radius: 12px; background: #fff; color: #16324a; cursor: pointer;
     }
     .zone-toggle-btn {
-      background: #fff; color: #16324a;
-      border: 2px solid #244763; border-radius: 12px;
-      font-size: 14px; font-weight: 700; padding: 9px 14px;
+      background: linear-gradient(160deg, #ffffff 0%, #eaf1f7 100%); color: #16324a;
+      border: 1.5px solid rgba(36, 71, 99, 0.28); border-radius: 999px;
+      font-size: 14px; font-weight: 700; padding: 9px 15px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      box-shadow:
+        -4px -4px 8px rgba(255, 255, 255, 0.72),
+        5px 7px 14px rgba(20, 44, 64, 0.22),
+        inset 1px 2px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(36, 71, 99, 0.16);
     }
     .zone-toggle-btn.active {
-      background: #2f855a; color: #fff; border-color: #fff;
+      background: radial-gradient(circle at 32% 24%, #6ee7b7 0%, #2f855a 65%, #166534 100%);
+      color: #fff; border-color: rgba(255, 255, 255, 0.7);
+      text-shadow: 0 1px 2px rgba(20, 83, 45, 0.6);
     }
     .daynight-btn {
       background: #fff; color: #16324a;
@@ -481,20 +540,34 @@
       border-color: #fde047;
     }
     .firework-btn {
-      background: #fff; color: #9f1239;
-      border: 2px solid #9f1239; border-radius: 12px;
-      font-size: 14px; font-weight: 700; padding: 9px 14px;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+      background: linear-gradient(160deg, #ffffff 0%, #fdf2f4 100%); color: #9f1239;
+      border: 1.5px solid rgba(159, 18, 57, 0.32); border-radius: 999px;
+      font-size: 14px; font-weight: 700; padding: 9px 15px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.92);
+      cursor: pointer;
+      box-shadow:
+        -4px -4px 8px rgba(255, 255, 255, 0.72),
+        5px 7px 14px rgba(159, 18, 57, 0.2),
+        inset 1px 2px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(159, 18, 57, 0.14);
     }
     .firework-btn.active {
-      background: #be123c; color: #fef08a; border-color: #fbbf24;
+      background: radial-gradient(circle at 32% 24%, #fb7185 0%, #be123c 65%, #881337 100%);
+      color: #fef08a; border-color: #fbbf24;
+      text-shadow: 0 1px 2px rgba(80, 7, 36, 0.65);
     }
     .help-btn {
-      background: #1d5d8f; color: #fff;
-      border: 2px solid #fff; border-radius: 12px;
-      font-size: 14px; font-weight: 700; padding: 9px 14px;
+      background: radial-gradient(circle at 32% 24%, #6cb8f5 0%, #2a7ec2 34%, #1d5d8f 70%, #123f63 100%);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.65); border-radius: 999px;
+      font-size: 14px; font-weight: 700; padding: 9px 15px;
+      text-shadow: 0 1px 2px rgba(10, 38, 66, 0.6);
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      box-shadow:
+        -3px -3px 7px rgba(255, 255, 255, 0.65),
+        5px 8px 16px rgba(20, 44, 64, 0.28),
+        inset 1px 2px 3px rgba(255, 255, 255, 0.58),
+        inset -3px -4px 8px rgba(10, 38, 66, 0.42);
     }
     @media (max-width: 720px) {
       .hud-header { width: 210px; padding: 8px 10px; }
@@ -609,23 +682,32 @@
       z-index: 25;
     }
     .act-btn {
-      min-width: 108px; padding: 12px 16px;
+      min-width: 112px; padding: 12px 18px;
       font-size: 16px; font-weight: 700;
-      border-radius: 12px; border: 2px solid #fff;
-      background: rgba(29, 93, 143, 0.92); color: #fff;
+      border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: radial-gradient(circle at 32% 24%, #6cb8f5 0%, #2a7ec2 34%, #1d5d8f 70%, #123f63 100%);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(10, 38, 66, 0.6);
       cursor: pointer; touch-action: none; user-select: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow:
+        -3px -3px 7px rgba(255, 255, 255, 0.55),
+        6px 9px 18px rgba(20, 44, 64, 0.3),
+        inset 1px 2px 3px rgba(255, 255, 255, 0.6),
+        inset -3px -4px 8px rgba(10, 38, 66, 0.42);
     }
     .act-btn:active { transform: scale(0.96); }
 
     .hud-legend {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(6px);
-      border: 1.5px solid #244763;
-      border-radius: 10px;
-      padding: 6px 12px;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      background: linear-gradient(155deg, #ffffff 0%, #f5f8fa 42%, #e8eff5 82%, #dce6ef 100%);
+      border: 1.5px solid rgba(36, 71, 99, 0.26);
+      border-radius: 999px;
+      padding: 8px 18px;
+      box-shadow:
+        -4px -4px 10px rgba(255, 255, 255, 0.7),
+        6px 10px 20px rgba(20, 44, 64, 0.2),
+        inset 1px 2px 2px rgba(255, 255, 255, 0.95),
+        inset -2px -3px 6px rgba(36, 71, 99, 0.14);
       pointer-events: none;
       z-index: 15;
     }
@@ -1188,10 +1270,19 @@
 
     // 幹道與次要道路全部鋪設真實寬度柏油路面帶 (InstancedMesh)
     {
+      const isElevatedRoad = (item) =>
+        item.t === 'trunk' ||
+        (item.n && (item.n.includes('陸橋') || item.n.includes('大橋') || item.n.includes('高架') || item.n.includes('快速公路')));
+
       const mainSegs = [];
       const subSegs = [];
+      const elevatedItems = [];
       for (const item of WUQI_ENV_DATA.roads) {
-        const isMain = item.t === 'trunk' || item.t === 'primary';
+        if (isElevatedRoad(item)) {
+          elevatedItems.push(item);
+          continue;
+        }
+        const isMain = item.t === 'primary';
         const isSub = item.t === 'secondary' || item.t === 'tertiary';
         if (!isMain && !isSub) continue;
         const pts = item.p;
@@ -1231,11 +1322,159 @@
       };
       buildAsphalt(mainSegs, 2.4, 0x363d47, 0.11);
       buildAsphalt(subSegs, 1.6, 0x4b5563, 0.08);
+
+      // [高架橋與高架快速公路] 臺61線、中華陸橋、沙鹿陸橋、文化大橋、大村大橋（高度＋水泥橋墩＋箱樑＋雙護欄＋柏油標線紋理）
+      const viaductDeckTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#333a45';
+        ctx.fillRect(0, 0, 256, 128);
+        // 柏油顆粒
+        for (let i = 0; i < 650; i++) {
+          const x = (i * 41) % 256, y = (i * 73) % 128;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.12)';
+          ctx.fillRect(x, y, 3, 2);
+        }
+        // 外側白色路肩線
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 8, 256, 5);
+        ctx.fillRect(0, 115, 256, 5);
+        // 雙向虛線車道線
+        ctx.fillStyle = 'rgba(241,245,249,0.85)';
+        for (let x = 8; x < 256; x += 48) {
+          ctx.fillRect(x, 34, 24, 3);
+          ctx.fillRect(x, 91, 24, 3);
+        }
+        // 中央雙黃線
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 59, 256, 3);
+        ctx.fillRect(0, 66, 256, 3);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      })();
+
+      const concreteTex = (() => {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#b4bcc7';
+        ctx.fillRect(0, 0, 128, 128);
+        // 混凝土模板接縫與風化微紋
+        ctx.strokeStyle = 'rgba(71,85,105,0.38)';
+        ctx.lineWidth = 2;
+        for (let y = 0; y < 128; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke();
+        }
+        for (let x = 0; x < 128; x += 64) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
+        }
+        for (let i = 0; i < 420; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.08)';
+          ctx.fillRect((i * 29) % 128, (i * 61) % 128, 3, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      })();
+
+      const deckTopMat = new THREE.MeshStandardMaterial({ map: viaductDeckTex, roughness: 0.88, metalness: 0.04 });
+      const concMat = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.9, metalness: 0.05 });
+      const pierMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xa2acb8, roughness: 0.92 });
+
+      for (const item of elevatedItems) {
+        const pts = item.p.filter(([x, z]) => Math.abs(x) <= 135 && Math.abs(z) <= 95);
+        if (pts.length < 2) continue;
+        const isTrunk = item.t === 'trunk';
+        const isOverpass = item.n && item.n.includes('陸橋');
+        const deckW = isTrunk ? 3.2 : (isOverpass ? 2.6 : 1.9);
+        const maxElev = isTrunk ? 3.6 : (isOverpass ? 2.2 : 0.72);
+        const girderH = isTrunk ? 0.48 : 0.34;
+        const railH = isTrunk ? 0.42 : 0.30;
+
+        // 細分長段（如臺61線）讓橋墩均勻分布且路面貼合地形高差
+        const densePts = [];
+        for (let i = 0; i < pts.length - 1; i++) {
+          const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
+          const segLen = Math.hypot(x2 - x1, z2 - z1);
+          const steps = Math.max(1, Math.ceil(segLen / 9.0));
+          for (let k = 0; k < steps; k++) {
+            const t = k / steps;
+            densePts.push([x1 + (x2 - x1) * t, z1 + (z2 - z1) * t]);
+          }
+        }
+        densePts.push(pts[pts.length - 1]);
+
+        const getElev = (idx) => {
+          if (isTrunk) return maxElev;
+          const frac = idx / Math.max(1, densePts.length - 1);
+          return 0.14 + Math.sin(frac * Math.PI) * maxElev;
+        };
+
+        for (let i = 0; i < densePts.length - 1; i++) {
+          const [x1, z1] = densePts[i], [x2, z2] = densePts[i + 1];
+          const y1 = getTerrainHeight(x1, z1) + getElev(i);
+          const y2 = getTerrainHeight(x2, z2) + getElev(i + 1);
+          const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5, mz = (z1 + z2) * 0.5;
+          const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+          const horiz = Math.hypot(dx, dz) || 1;
+          const len3d = Math.hypot(horiz, dy);
+          const yaw = -Math.atan2(dz, dx);
+          const pitch = Math.atan2(dy, horiz);
+
+          const segGrp = new THREE.Group();
+          segGrp.position.set(mx, my, mz);
+          segGrp.rotation.order = 'YXZ';
+          segGrp.rotation.set(0, yaw, pitch);
+
+          // 橋面混凝土箱樑 + 頂部柏油標線貼圖
+          const girder = new THREE.Mesh(
+            new THREE.BoxGeometry(len3d + 0.3, girderH, deckW),
+            [concMat, concMat, deckTopMat, concMat, concMat, concMat]
+          );
+          segGrp.add(girder);
+
+          // 兩側水泥護欄
+          for (const side of [-1, 1]) {
+            const rail = new THREE.Mesh(new THREE.BoxGeometry(len3d + 0.3, railH, 0.2), concMat);
+            rail.position.set(0, girderH * 0.5 + railH * 0.5, side * (deckW * 0.5 - 0.1));
+            segGrp.add(rail);
+          }
+          scene.add(segGrp);
+
+          // 水泥橋墩柱 + 帽樑（從地面延伸至箱樑底部）
+          const elev1 = getElev(i);
+          if (elev1 > 0.55) {
+            const groundY = getTerrainHeight(x1, z1);
+            const pierH = Math.max(0.3, elev1 - girderH * 0.5);
+            const pier = new THREE.Mesh(
+              new THREE.BoxGeometry(isTrunk ? 0.95 : 0.72, pierH, isTrunk ? 1.6 : 1.2),
+              pierMat
+            );
+            pier.position.set(x1, groundY + pierH * 0.5, z1);
+            pier.rotation.y = yaw;
+            const cap = new THREE.Mesh(
+              new THREE.BoxGeometry(isTrunk ? 1.15 : 0.9, 0.28, deckW * 0.96),
+              concMat
+            );
+            cap.position.set(x1, groundY + pierH - 0.05, z1);
+            cap.rotation.y = yaw;
+            scene.add(pier, cap);
+          }
+        }
+      }
     }
 
-    // 幹道中央黃線與次要道路（貼齊斜坡路面頂面之上，避免被路面吞沒）
-    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xf2c94c, 0.18, (r) => r.t === 'trunk' || r.t === 'primary'));
-    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xe2e8f0, 0.15, (r) => r.t === 'secondary' || r.t === 'tertiary'));
+    // 幹道中央黃線與次要道路（跳過已具備專屬貼圖的高架橋與快速公路）
+    const isGroundRoad = (r) =>
+      !(r.t === 'trunk' || (r.n && (r.n.includes('陸橋') || r.n.includes('大橋') || r.n.includes('高架') || r.n.includes('快速公路'))));
+    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xf2c94c, 0.18, (r) => r.t === 'primary' && isGroundRoad(r)));
+    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xe2e8f0, 0.15, (r) => (r.t === 'secondary' || r.t === 'tertiary') && isGroundRoad(r)));
 
     // 水系：梧棲大排、五福圳、南簡排水（動態流動水紋＋高光波紋）
     const canalFlowTex = (() => {
