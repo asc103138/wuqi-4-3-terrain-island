@@ -760,7 +760,10 @@
         <label for="bonus-input">加分題（只存在本機畫面，不上傳）：我住的地方屬於哪一種地形？有什麼節慶活動或為什麼？</label>
         <input id="bonus-input" type="text" placeholder="例如：我住在梧棲海岸平原，過年和媽祖誕辰時街上很熱鬧…" />
       </div>
-      <button class="notes-close" id="notes-close">關閉筆記，繼續探險</button>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="notes-close" id="notes-game-btn" style="margin-top:0;background:#0f766e;" onclick="window.open('quiz-game.html','_blank')">🎮 玩答題跑跳複習</button>
+        <button class="notes-close" id="notes-close" style="margin-top:0;">關閉筆記，繼續探險</button>
+      </div>
     </div>
   </div>
 
@@ -1518,7 +1521,7 @@
             const bz = z1 + dirZ * d + normZ * (2.15 * side);
             if (bx < -108 || bx > 95 || Math.abs(bz) > 80) continue;
             if (Math.hypot(bx, bz) < 10) continue; // 避開中正國小操場
-            if (bx >= -55 && bx <= -39 && bz >= -40 && bz <= -28) continue; // 保留給 3-2 梧棲老街專屬紅磚騎樓街屋群
+            if (bx >= -56 && bx <= -36 && bz >= -41 && bz <= -27) continue; // 保留給 3-2 梧棲老街專屬紅磚騎樓街屋群與東側出口視野
             // 檢查不與已蓋透天重疊
             let tooClose = false;
             for (const p of placedHouses) {
@@ -2295,6 +2298,45 @@
       dragonBoat.position.set(12, dbY, 32);
       dragonBoat.rotation.y = 0.4;
       scene.add(dragonBoat);
+
+      // [ecological-riverside-design] 梧棲大排自然砌石護岸 + 兩座人行便橋 + 龍舟木頭碼頭
+      const stoneGeo = new THREE.DodecahedronGeometry(0.42, 0);
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92, flatShading: true });
+      const riverStones = new THREE.InstancedMesh(stoneGeo, stoneMat, 36);
+      let stIdx = 0;
+      for (let i = 0; i < 18; i++) {
+        const sx = -72 + i * 2.2;
+        for (const szOff of [-2.2, 2.2]) {
+          const sz = -18 + szOff + (i % 2) * 0.4;
+          const sy = getTerrainHeight(sx, sz);
+          dummy.position.set(sx, sy + 0.15, sz);
+          dummy.scale.set(1.1 + (i % 3) * 0.25, 0.75, 1.0);
+          dummy.rotation.set(0, i * 0.8, 0);
+          dummy.updateMatrix();
+          riverStones.setMatrixAt(stIdx++, dummy.matrix);
+        }
+      }
+      riverStones.count = stIdx;
+      scene.add(riverStones);
+
+      // 兩座跨河人行木便橋（梧棲大排 -68,-18 與 龍舟旁 12,28）
+      const bridgeWoodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85, flatShading: true });
+      for (const [bx, bz, rotY] of [[-68, -18, 0.2], [12, 29.5, 0.4]]) {
+        const by = getTerrainHeight(bx, bz);
+        const br = new THREE.Group();
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 4.4), bridgeWoodMat);
+        deck.position.set(0, 0.55, 0);
+        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.5, 4.4), bridgeWoodMat);
+        railL.position.set(-1.0, 0.85, 0);
+        const railR = railL.clone();
+        railR.position.set(1.0, 0.85, 0);
+        br.add(deck, railL, railR);
+        br.position.set(bx, by, bz);
+        br.rotation.y = rotY;
+        scene.add(br);
+      }
+
+      // （梧棲老街 3D 建築群已由 buildWuqiOldStreet() 完整建置，此處不重複疊加）
 
       const moonY = getTerrainHeight(88, 8);
       const moonTable = new THREE.Mesh(
