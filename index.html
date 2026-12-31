@@ -4648,7 +4648,7 @@
     const overviewDir = new THREE.Vector3(-108, 105, 154).normalize();
     let flyLerp = null; // { startPos, endPos, startTarget, endTarget, t, duration }
 
-    // 依設計圖製作：國旗配色（青天白日滿地紅）低多邊形小鳥模型（含程序化羽毛紋理與凹凸貼圖）
+    // 依四面圖（bird_4view_sheet）重製：青天白日滿地紅低多邊形小鳥（深藍主身與雙面太陽紋＋藍白紅層疊飛羽＋五片白尖紅尾羽＋金黃雙爪）
     const birdGroup = new THREE.Group();
 
     function createFeatherTexture(baseHex, darkHex, lightHex) {
@@ -4671,7 +4671,6 @@
           ctx.lineWidth = 1.6;
           ctx.strokeStyle = darkHex;
           ctx.stroke();
-          // 羽軸細線
           ctx.beginPath();
           ctx.moveTo(cx, cy - h * 0.2);
           ctx.lineTo(cx, cy + w * 0.55);
@@ -4720,14 +4719,14 @@
 
     const featherBump = createFeatherBumpTexture();
     const flagBlueMat = new THREE.MeshStandardMaterial({
-      map: createFeatherTexture('#1b458f', '#122f66', '#285bb3'),
+      map: createFeatherTexture('#1b458f', '#122f66', '#2a62c2'),
       bumpMap: featherBump,
       bumpScale: 0.045,
       roughness: 0.72,
       flatShading: true
     });
     const flagRedMat = new THREE.MeshStandardMaterial({
-      map: createFeatherTexture('#d92b2b', '#9e1919', '#eb4b4b'),
+      map: createFeatherTexture('#d92b2b', '#9e1919', '#ee5253'),
       bumpMap: featherBump,
       bumpScale: 0.045,
       roughness: 0.72,
@@ -4737,13 +4736,13 @@
       map: createFeatherTexture('#ffffff', '#cbd5e1', '#f8fafc'),
       bumpMap: featherBump,
       bumpScale: 0.03,
-      roughness: 0.68,
+      roughness: 0.66,
       flatShading: true
     });
-    const flagGoldMat = new THREE.MeshStandardMaterial({ color: 0xeeb233, roughness: 0.55, flatShading: true });
-    const birdDarkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, flatShading: true });
+    const flagGoldMat = new THREE.MeshStandardMaterial({ color: 0xf4b938, roughness: 0.52, flatShading: true });
+    const birdDarkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3, flatShading: true });
 
-    // 程序化繪製 12 道光芒白日徽章貼圖（與設計圖一致）
+    // 12 道光芒白日徽章貼圖（正面胸前＋背面背部皆清晰可見）
     function createWhiteSunTexture() {
       const c = document.createElement('canvas');
       c.width = 128; c.height = 128;
@@ -4757,7 +4756,7 @@
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / 12);
         ctx.beginPath();
-        ctx.moveTo(0, -54);
+        ctx.moveTo(0, -56);
         ctx.lineTo(-9, -27);
         ctx.lineTo(9, -27);
         ctx.closePath();
@@ -4774,104 +4773,133 @@
     }
     const sunBadgeMat = new THREE.MeshStandardMaterial({
       map: createWhiteSunTexture(),
-      roughness: 0.65
+      roughness: 0.62,
+      transparent: false
     });
 
-    // 鮮紅流線主身 + 青天藍上背肩甲
-    const birdBody = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56, 1), flagRedMat);
-    birdBody.scale.set(0.95, 0.85, 1.55);
-    const birdMantle = new THREE.Mesh(new THREE.IcosahedronGeometry(0.52, 1), flagBlueMat);
-    birdMantle.scale.set(0.92, 0.68, 1.1);
-    birdMantle.position.set(0, 0.22, -0.25);
+    // 深寶藍流線型鳥身（對齊四面圖：頭、胸、背皆為青天深藍）
+    const birdBody = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56, 1), flagBlueMat);
+    birdBody.scale.set(0.9, 0.86, 1.56);
+    const birdChest = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 1), flagBlueMat);
+    birdChest.scale.set(0.88, 0.84, 0.92);
+    birdChest.position.set(0, -0.04, -0.45);
+    const birdRump = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 1), flagBlueMat);
+    birdRump.scale.set(0.84, 0.68, 0.98);
+    birdRump.position.set(0, 0.04, 0.56);
 
-    // 背部白日徽章 + 胸前白日徽章
-    const backBadge = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16), sunBadgeMat);
-    backBadge.rotation.x = -Math.PI / 2 + 0.28;
-    backBadge.position.set(0, 0.56, -0.05);
-    const chestBadge = new THREE.Mesh(new THREE.CircleGeometry(0.28, 16), sunBadgeMat);
+    // 胸前與背部雙面白日徽章（正面／背面／俯瞰皆可見）
+    const backBadge = new THREE.Mesh(new THREE.CircleGeometry(0.34, 16), sunBadgeMat);
+    backBadge.rotation.x = -Math.PI / 2 + 0.12;
+    backBadge.position.set(0, 0.49, 0.02);
+    const chestBadge = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), sunBadgeMat);
     chestBadge.rotation.y = Math.PI;
-    chestBadge.position.set(0, -0.05, -0.87);
+    chestBadge.rotation.x = 0.28;
+    chestBadge.position.set(0, -0.1, -0.86);
 
-    // 青天藍圓潤頭部 + 大眼（白框＋黑瞳）+ 金黃尖喙
-    const birdHead = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), flagBlueMat);
-    birdHead.position.set(0, 0.44, -0.68);
-    const birdBeak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 5), flagGoldMat);
-    birdBeak.rotation.x = -Math.PI / 2;
-    birdBeak.position.set(0, 0.38, -1.16);
+    // 圓潤深藍頭部 + 雙眼（白框＋黑瞳）+ 上下雙瓣金黃尖喙
+    const birdHead = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4, 1), flagBlueMat);
+    birdHead.scale.set(0.92, 0.9, 1.08);
+    birdHead.position.set(0, 0.42, -0.68);
+    const birdBeakTop = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.46, 5), flagGoldMat);
+    birdBeakTop.rotation.x = -Math.PI / 2 + 0.08;
+    birdBeakTop.position.set(0, 0.41, -1.16);
+    const birdBeakBot = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), flagGoldMat);
+    birdBeakBot.rotation.x = -Math.PI / 2 - 0.08;
+    birdBeakBot.position.set(0, 0.32, -1.09);
 
-    const eyeRingGeo = new THREE.SphereGeometry(0.1, 8, 8);
-    const eyePupilGeo = new THREE.SphereGeometry(0.075, 8, 8);
+    const eyeRingGeo = new THREE.SphereGeometry(0.095, 8, 8);
+    const eyePupilGeo = new THREE.SphereGeometry(0.072, 8, 8);
+    const eyeGlintGeo = new THREE.SphereGeometry(0.024, 6, 6);
     for (const side of [-1, 1]) {
       const ring = new THREE.Mesh(eyeRingGeo, flagWhiteMat);
-      ring.position.set(side * 0.28, 0.5, -0.92);
+      ring.position.set(side * 0.26, 0.48, -0.92);
       const pupil = new THREE.Mesh(eyePupilGeo, birdDarkMat);
-      pupil.position.set(side * 0.3, 0.51, -0.97);
-      birdGroup.add(ring, pupil);
+      pupil.position.set(side * 0.28, 0.49, -0.96);
+      const glint = new THREE.Mesh(eyeGlintGeo, flagWhiteMat);
+      glint.position.set(side * 0.295, 0.515, -1.01);
+      birdGroup.add(ring, pupil, glint);
     }
 
-    // 扇形鮮紅尾羽 + 白色尾緣
+    // 扇形 5 片滿地紅尾羽＋白色尖端（對齊背面／俯瞰／側面）
     const tailGroup = new THREE.Group();
-    tailGroup.position.set(0, 0.05, 0.78);
-    tailGroup.rotation.x = 0.18;
-    const tailRedGeo = new THREE.BoxGeometry(0.32, 0.06, 0.75);
-    const tailTipGeo = new THREE.BoxGeometry(0.33, 0.065, 0.18);
-    for (const [tx, ry] of [[-0.24, 0.3], [0, 0], [0.24, -0.3]]) {
+    tailGroup.position.set(0, 0.06, 0.78);
+    tailGroup.rotation.x = 0.08;
+    const tailRedGeo = new THREE.BoxGeometry(0.24, 0.055, 0.78);
+    const tailTipGeo = new THREE.BoxGeometry(0.25, 0.06, 0.2);
+    for (const [tx, ry, tz] of [
+      [-0.3, 0.42, 0.14],
+      [-0.15, 0.21, 0.2],
+      [0, 0, 0.22],
+      [0.15, -0.21, 0.2],
+      [0.3, -0.42, 0.14]
+    ]) {
       const fGroup = new THREE.Group();
-      fGroup.position.set(tx, 0, 0.25);
+      fGroup.position.set(tx, 0, tz);
       fGroup.rotation.y = ry;
       const redPart = new THREE.Mesh(tailRedGeo, flagRedMat);
       const whiteTip = new THREE.Mesh(tailTipGeo, flagWhiteMat);
-      whiteTip.position.set(0, 0, 0.44);
+      whiteTip.position.set(0, 0, 0.45);
       fGroup.add(redPart, whiteTip);
       tailGroup.add(fGroup);
     }
 
-    // 雙翼（肩部青天藍＋鋸齒羽緣 → 中段純白斜紋 → 外羽分片滿地紅飛羽）
+    // 雙翼（對齊四面圖：內側深藍覆羽 → 中段鋸齒純白羽帶 → 外側 6 片分層鮮紅初級飛羽）
     function createFlagWing(side) {
       const pivot = new THREE.Group();
-      pivot.position.set(side * 0.38, 0.15, -0.15);
-      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.13, 0.64), flagBlueMat);
-      shoulder.position.set(side * 0.34, 0, 0.05);
-      shoulder.rotation.y = side * -0.16;
+      pivot.position.set(side * 0.36, 0.16, -0.14);
 
-      // 藍白交界鋸齒羽片（還原設計圖翼面鋸齒）
-      const toothGeo = new THREE.ConeGeometry(0.11, 0.22, 4);
-      toothGeo.rotateZ(side * -Math.PI / 2);
-      for (let t = -1; t <= 1; t++) {
-        const tooth = new THREE.Mesh(toothGeo, flagBlueMat);
-        tooth.position.set(side * 0.68, 0.02, 0.08 + t * 0.18);
-        pivot.add(tooth);
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.13, 0.62), flagBlueMat);
+      shoulder.position.set(side * 0.35, 0.02, 0.02);
+      shoulder.rotation.y = side * -0.14;
+      pivot.add(shoulder);
+
+      // 內層藍羽覆蓋條＋白羽鋸齒斜帶
+      for (let i = 0; i < 4; i++) {
+        const bF = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.18), flagBlueMat);
+        bF.position.set(side * (0.52 + i * 0.05), 0.01, -0.16 + i * 0.15);
+        bF.rotation.y = side * (-0.18 - i * 0.04);
+        pivot.add(bF);
+
+        const wF = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.21), flagWhiteMat);
+        wF.position.set(side * (0.76 + i * 0.04), 0.015, -0.1 + i * 0.17);
+        wF.rotation.y = side * (-0.22 - i * 0.06);
+        pivot.add(wF);
       }
 
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.125, 0.6), flagWhiteMat);
-      stripe.position.set(side * 0.78, 0.01, 0.15);
-      stripe.rotation.y = side * -0.24;
-
-      // 3 片層疊初級飛羽
-      for (let f = 0; f < 3; f++) {
-        const feather = new THREE.Mesh(new THREE.BoxGeometry(0.95 - f * 0.12, 0.08, 0.2), flagRedMat);
-        feather.position.set(side * (1.28 - f * 0.06), 0.03 - f * 0.01, 0.16 + f * 0.16);
-        feather.rotation.y = side * (-0.32 - f * 0.08);
+      // 外側 6 片層疊展開鮮紅飛羽
+      for (let f = 0; f < 6; f++) {
+        const len = 1.05 - f * 0.095;
+        const feather = new THREE.Mesh(new THREE.BoxGeometry(len, 0.075, 0.17), flagRedMat);
+        feather.position.set(side * (1.25 - f * 0.07), 0.035 - f * 0.008, -0.02 + f * 0.13);
+        feather.rotation.y = side * (-0.18 - f * 0.095);
         pivot.add(feather);
       }
 
-      pivot.add(shoulder, stripe);
       return pivot;
     }
     const leftWingPivot = createFlagWing(-1);
     const rightWingPivot = createFlagWing(1);
 
-    // 金黃色收起小腳
+    // 金黃色雙腳與三趾爪（對齊正面／側面）
     for (const side of [-1, 1]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 5), flagGoldMat);
-      leg.rotation.x = 0.7;
-      leg.position.set(side * 0.2, -0.42, 0.18);
-      birdGroup.add(leg);
+      const legGrp = new THREE.Group();
+      legGrp.position.set(side * 0.2, -0.4, 0.14);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.34, 6), flagGoldMat);
+      leg.rotation.x = 0.55;
+      legGrp.add(leg);
+      for (const ta of [-0.35, 0, 0.35]) {
+        const toe = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.16, 4), flagGoldMat);
+        toe.rotation.x = -Math.PI / 2 + 0.35;
+        toe.rotation.z = ta;
+        toe.position.set(Math.sin(ta) * 0.06, -0.14, -0.12);
+        legGrp.add(toe);
+      }
+      birdGroup.add(legGrp);
     }
 
     birdGroup.add(
-      birdBody, birdMantle, backBadge, chestBadge,
-      birdHead, birdBeak, tailGroup, leftWingPivot, rightWingPivot
+      birdBody, birdChest, birdRump, backBadge, chestBadge,
+      birdHead, birdBeakTop, birdBeakBot, tailGroup, leftWingPivot, rightWingPivot
     );
     birdGroup.scale.setScalar(1.28);
     birdGroup.visible = false;
@@ -4879,7 +4907,7 @@
 
     const birdState = { x: -47, y: 20, z: -34, yaw: 0 };
 
-    // 依設計圖重塑：梧棲中正國小學生探險家（含布料紋理、安全黃帽、橘色書包、四肢擺動）
+    // 依四面圖（student_4view_sheet）重製：梧棲中正國小學生主角（帽頂鈕釦＋後腦勺調整帶與髮際＋雙耳微笑表情＋提把方型橘色書包＋紅白球鞋）
     const kidGroup = new THREE.Group();
 
     function createClothTexture(baseHex, lineHex) {
@@ -4900,86 +4928,112 @@
       return tex;
     }
 
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfad2b4, roughness: 0.78, flatShading: true });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.88, flatShading: true });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xfad2b4, roughness: 0.76, flatShading: true });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.88, flatShading: true });
     const capYellowMat = new THREE.MeshStandardMaterial({
       map: createClothTexture('#facc15', 'rgba(180,120,0,0.16)'),
-      roughness: 0.72, flatShading: true, side: THREE.DoubleSide
+      roughness: 0.7, flatShading: true, side: THREE.DoubleSide
     });
     const shirtWhiteMat = new THREE.MeshStandardMaterial({
-      map: createClothTexture('#f8fafc', 'rgba(148,163,184,0.18)'),
+      map: createClothTexture('#f8fafc', 'rgba(148,163,184,0.16)'),
       roughness: 0.82, flatShading: true
     });
     const navyTrimMat = new THREE.MeshStandardMaterial({ color: 0x1e3a6e, roughness: 0.8, flatShading: true });
     const bagOrangeMat = new THREE.MeshStandardMaterial({
-      map: createClothTexture('#ea6b24', 'rgba(120,40,0,0.18)'),
-      roughness: 0.75, flatShading: true
+      map: createClothTexture('#f07828', 'rgba(120,40,0,0.16)'),
+      roughness: 0.74, flatShading: true
     });
-    const shoeRedMat = new THREE.MeshStandardMaterial({ color: 0xd9383a, roughness: 0.7, flatShading: true });
+    const shoeRedMat = new THREE.MeshStandardMaterial({ color: 0xd9383a, roughness: 0.68, flatShading: true });
     const sockWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true });
     const eyeDarkMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.3 });
+    const smileMat = new THREE.MeshStandardMaterial({ color: 0xb45353, roughness: 0.7 });
 
-    // 1. 頭部（頭髮＋臉部＋大眼＋黃帽＋帽簷）
+    // 1. 頭部（圓潤臉型＋雙耳＋大眼＋微笑嘴＋後腦棕髮＋完整安全黃帽＋帽頂鈕釦＋後側調整帶）
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 1.88, 0);
-    const faceMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 1), skinMat);
-    const hairMesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35, 1), hairMat);
-    hairMesh.position.set(0, -0.02, 0.05);
-    const capDome = new THREE.Mesh(
-      new THREE.SphereGeometry(0.415, 12, 7, 0, Math.PI * 2, 0, Math.PI * 0.58),
-      capYellowMat
+    const faceMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), skinMat);
+    const hairMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.37, 12, 9, 0, Math.PI * 2, 0, Math.PI * 0.66),
+      hairMat
     );
-    capDome.position.set(0, 0.07, 0.02);
-    const capStrap = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.06, 0.06), capYellowMat);
-    capStrap.position.set(0, 0.03, 0.41);
-    const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.06, 0.34), capYellowMat);
-    capVisor.position.set(0, 0.09, -0.37);
-    capVisor.rotation.x = 0.12;
-    headGroup.add(capStrap);
+    hairMesh.position.set(0, 0.01, 0.06);
+    hairMesh.rotation.x = 0.25;
+
+    // 雙耳
     for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 6), eyeDarkMat);
-      eye.position.set(side * 0.14, 0.0, -0.31);
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.085, 6, 6), skinMat);
+      ear.scale.set(0.65, 1.0, 0.85);
+      ear.position.set(side * 0.35, -0.02, 0.02);
+      headGroup.add(ear);
+    }
+
+    // 眼睛與微笑嘴巴
+    for (const side of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 7, 7), eyeDarkMat);
+      eye.position.set(side * 0.13, -0.01, -0.325);
       headGroup.add(eye);
     }
-    headGroup.add(faceMesh, hairMesh, capDome, capVisor);
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 5, 10, Math.PI), smileMat);
+    smile.position.set(0, -0.1, -0.335);
+    smile.rotation.z = Math.PI;
+    headGroup.add(smile);
 
-    // 2. 上身運動服 + 深藍領口 + 立體橘色書包
+    // 黃色安全帽（完整圓頂＋帽頂小鈕釦＋後方調整帶＋微彎帽簷）
+    const capDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.415, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      capYellowMat
+    );
+    capDome.position.set(0, 0.08, 0.02);
+    const capButton = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 6), capYellowMat);
+    capButton.position.set(0, 0.495, 0.02);
+    const capStrap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.065, 0.06), capYellowMat);
+    capStrap.position.set(0, 0.06, 0.40);
+    const capVisor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.055, 0.36), capYellowMat);
+    capVisor.position.set(0, 0.1, -0.38);
+    capVisor.rotation.x = 0.14;
+    headGroup.add(faceMesh, hairMesh, capDome, capButton, capStrap, capVisor);
+
+    // 2. 上身運動服 + 深藍領口 + 完整方型橘色書包（提把＋掀蓋＋前口袋＋肩帶）
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.34), shirtWhiteMat);
     torso.position.set(0, 1.24, 0);
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 8), navyTrimMat);
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.08, 10), navyTrimMat);
     collar.position.set(0, 1.54, 0);
 
     const bagGroup = new THREE.Group();
-    bagGroup.position.set(0, 1.24, 0.28);
-    const bagMain = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.24), bagOrangeMat);
-    const bagFlap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.16, 0.26), bagOrangeMat);
+    bagGroup.position.set(0, 1.24, 0.29);
+    const bagMain = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.54, 0.25), bagOrangeMat);
+    const bagFlap = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.27), bagOrangeMat);
     bagFlap.position.set(0, 0.18, 0.01);
-    const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.08), bagOrangeMat);
-    bagPocket.position.set(0, -0.1, 0.14);
-    bagGroup.add(bagMain, bagFlap, bagPocket);
+    const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.09), bagOrangeMat);
+    bagPocket.position.set(0, -0.11, 0.14);
+    const bagHandle = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.022, 5, 10, Math.PI), bagOrangeMat);
+    bagHandle.position.set(0, 0.28, 0.02);
+    bagGroup.add(bagMain, bagFlap, bagPocket, bagHandle);
     for (const side of [-1, 1]) {
-      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.38), bagOrangeMat);
-      strap.position.set(side * 0.19, 1.26, 0.02);
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.52, 0.4), bagOrangeMat);
+      strap.position.set(side * 0.195, 1.26, 0.02);
       kidGroup.add(strap);
     }
 
-    // 3. 左右手臂樞軸（白短袖＋深藍袖口＋手臂）
+    // 3. 左右手臂樞軸（白短袖＋深藍袖口＋膚色手臂＋圓手掌）
     function createArm(side) {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.37, 1.48, 0);
-      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.2), shirtWhiteMat);
+      const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.22, 0.2), shirtWhiteMat);
       sleeve.position.y = -0.1;
-      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.05, 0.21), navyTrimMat);
+      const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.055, 0.21), navyTrimMat);
       cuff.position.y = -0.21;
-      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.34, 6), skinMat);
-      arm.position.y = -0.38;
-      pivot.add(sleeve, cuff, arm);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.056, 0.32, 7), skinMat);
+      arm.position.y = -0.37;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 6, 6), skinMat);
+      hand.position.y = -0.54;
+      pivot.add(sleeve, cuff, arm, hand);
       return pivot;
     }
     const leftArmPivot = createArm(-1);
     const rightArmPivot = createArm(1);
 
-    // 4. 深藍短褲腰部 + 左右雙腿樞軸（褲管＋小腿＋白襪＋紅白運動鞋）
+    // 4. 深藍短褲腰部 + 左右雙腿樞軸（褲管＋小腿＋白襪＋紅白運動鞋＋白鞋頭）
     const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.22, 0.34), navyTrimMat);
     pelvis.position.set(0, 0.84, 0);
 
@@ -4988,15 +5042,17 @@
       pivot.position.set(side * 0.15, 0.76, 0);
       const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.26), navyTrimMat);
       shorts.position.y = -0.12;
-      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.26, 6), skinMat);
+      const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.26, 7), skinMat);
       calf.position.y = -0.36;
-      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.14, 6), sockWhiteMat);
+      const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.072, 0.15, 7), sockWhiteMat);
       sock.position.y = -0.54;
-      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.32), shoeRedMat);
-      shoe.position.set(0, -0.66, -0.05);
-      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.05, 0.33), sockWhiteMat);
-      sole.position.set(0, -0.73, -0.05);
-      pivot.add(shorts, calf, sock, shoe, sole);
+      const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.125, 0.28), shoeRedMat);
+      shoe.position.set(0, -0.66, -0.04);
+      const toeCap = new THREE.Mesh(new THREE.BoxGeometry(0.182, 0.09, 0.09), sockWhiteMat);
+      toeCap.position.set(0, -0.675, -0.18);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.045, 0.36), sockWhiteMat);
+      sole.position.set(0, -0.73, -0.06);
+      pivot.add(shorts, calf, sock, shoe, toeCap, sole);
       return pivot;
     }
     const leftLegPivot = createLeg(-1);
