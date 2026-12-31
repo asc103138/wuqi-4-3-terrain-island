@@ -25,7 +25,6 @@
     }
     .tag-32 { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
     .tag-43 { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
-    }
     #canvas-container { width: 100%; height: 100%; display: block; }
     #labels-layer {
       position: fixed; inset: 0; pointer-events: none; overflow: hidden;
@@ -114,21 +113,59 @@
       z-index: 25;
     }
     .mode-switch {
-      display: flex; gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
-      padding: 6px 10px; border-radius: 14px;
+      position: relative;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 6px 8px; border-radius: 999px;
       border: 2px solid #244763;
       box-shadow: 0 4px 14px rgba(0,0,0,0.14);
     }
+    .mode-goo-layer {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 0;
+      border-radius: inherit;
+    }
+    .mode-switch.is-morphing .mode-goo-layer {
+      filter: url(#liquid-goo);
+    }
+    .mode-goo-pill {
+      position: absolute; top: 6px; left: 0;
+      height: calc(100% - 12px);
+      border-radius: 999px;
+      background: #1d5d8f;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.28), 0 2px 8px rgba(29, 93, 143, 0.35);
+      will-change: transform, width;
+    }
+    .mode-goo-droplet {
+      position: absolute; top: 50%; left: 0;
+      width: 24px; height: 24px; margin-top: -12px;
+      border-radius: 50%;
+      background: #1d5d8f;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .mode-switch.no-fx .mode-goo-layer { display: none; }
     .mode-btn {
-      border: none; border-radius: 10px; padding: 8px 16px;
+      position: relative; z-index: 1;
+      border: none; border-radius: 999px;
+      min-height: 44px; padding: 8px 18px;
       font-size: 15px; font-weight: 700; cursor: pointer;
-      background: #e3edf5; color: #1f3f58;
-      transition: all 0.15s ease;
+      background: transparent; color: #142c40;
+      transition: color 0.16s ease, background-color 0.16s ease, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .mode-btn:hover:not(.active) {
+      background: rgba(29, 93, 143, 0.1);
     }
     .mode-btn.active {
+      background: transparent; color: #fff;
+    }
+    .mode-switch.no-fx .mode-btn.active {
       background: #1d5d8f; color: #fff;
       box-shadow: 0 2px 8px rgba(29, 93, 143, 0.4);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mode-switch.is-morphing .mode-goo-layer { filter: none; }
+      .mode-goo-droplet { display: none; }
     }
     .nav-bar {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
@@ -593,8 +630,22 @@
     </div>
   </div>
 
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;">
+    <defs>
+      <filter id="liquid-goo" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
   <div class="top-controls">
-    <div class="mode-switch">
+    <div class="mode-switch" id="mode-switch">
+      <div class="mode-goo-layer" aria-hidden="true">
+        <div class="mode-goo-pill" id="mode-goo-pill"></div>
+        <div class="mode-goo-droplet" id="mode-goo-droplet"></div>
+      </div>
       <button class="mode-btn active" data-mode="overview">1 俯瞰</button>
       <button class="mode-btn" data-mode="flight">2 飛行</button>
       <button class="mode-btn" data-mode="walk">3 步行</button>
@@ -1098,7 +1149,32 @@
     scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xf2c94c, 0.24, (r) => r.t === 'trunk' || r.t === 'primary'));
     scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xe2e8f0, 0.20, (r) => r.t === 'secondary' || r.t === 'tertiary'));
 
-    // 水系：梧棲大排、五福圳、南簡排水（藍色管狀水帶）
+    // 水系：梧棲大排、五福圳、南簡排水（動態流動水紋＋高光波紋）
+    const canalFlowTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 64);
+      grad.addColorStop(0, '#1d7fb8');
+      grad.addColorStop(0.5, '#38bdf8');
+      grad.addColorStop(1, '#1d7fb8');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 64);
+      // 順流方向水波亮紋與白色小泡沫線
+      for (let i = 0; i < 18; i++) {
+        const x = (i * 29) % 116;
+        const y = 8 + ((i * 17) % 46);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.65)' : 'rgba(186,230,253,0.45)';
+        ctx.fillRect(x, y, 16 + (i % 3) * 8, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(16, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    })();
+
     for (const w of WUQI_ENV_DATA.waterways) {
       const pts3d = [];
       for (const [wx, wz] of w.p) {
@@ -1107,9 +1183,16 @@
       }
       if (pts3d.length >= 2) {
         const curve = new THREE.CatmullRomCurve3(pts3d);
-        const tube = new THREE.TubeGeometry(curve, Math.max(8, pts3d.length * 3), 0.75, 5, false);
+        const tube = new THREE.TubeGeometry(curve, Math.max(8, pts3d.length * 3), 0.78, 5, false);
         tube.scale(1, 0.25, 1);
-        const wMat = new THREE.MeshStandardMaterial({ color: 0x3ea6db, roughness: 0.14, metalness: 0.35 });
+        const wMat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          map: canalFlowTex,
+          bumpMap: canalFlowTex,
+          bumpScale: 0.045,
+          roughness: 0.16,
+          metalness: 0.32
+        });
         waterMats.push(wMat);
         const mesh = new THREE.Mesh(tube, wMat);
         scene.add(mesh);
@@ -2489,6 +2572,281 @@
       const beam = new THREE.Mesh(beamGeo, beamMat);
       beam.position.set(bx, getTerrainHeight(bx, bz) + 27, bz);
       volumetricBeamsGroup.add(beam);
+    }
+
+    // =========================================================================
+    // 5.4B 道路循環車流（依設計圖紋理製作 Three.js 模型＋GMAP 幹道雙向靠右循環＋禮讓行人）
+    // =========================================================================
+    const vehiclesList = [];
+    {
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9, flatShading: true });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.5, roughness: 0.35 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.35 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+      const headLightMat = new THREE.MeshStandardMaterial({
+        color: 0xfef9c3, emissive: new THREE.Color(0xfef08a), emissiveIntensity: 0.1, roughness: 0.3
+      });
+      const tailLightMat = new THREE.MeshStandardMaterial({
+        color: 0xef4444, emissive: new THREE.Color(0xdc2626), emissiveIntensity: 0.25, roughness: 0.35
+      });
+      nightEmissiveMats.push({ mat: headLightMat, day: 0.1, night: 2.2 });
+      nightEmissiveMats.push({ mat: tailLightMat, day: 0.25, night: 1.8 });
+
+      function makeWheel(r = 0.18, w = 0.12) {
+        const wg = new THREE.Group();
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 10), tireMat);
+        tire.rotation.z = Math.PI / 2;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.56, r * 0.56, w + 0.02, 8), rimMat);
+        rim.rotation.z = Math.PI / 2;
+        wg.add(tire, rim);
+        return wg;
+      }
+
+      // 1. 一般家用小客車（依設計圖：天藍/珍珠白/銀灰車身＋深色車窗＋前水箱護罩＋四輪）
+      function createSedan(bodyHex) {
+        const g = new THREE.Group();
+        const wheels = [];
+        const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.45, metalness: 0.12, flatShading: true });
+
+        // 車側貼圖（車窗＋門縫＋門把）
+        const sc = document.createElement('canvas');
+        sc.width = 128; sc.height = 64;
+        const sctx = sc.getContext('2d');
+        sctx.fillStyle = bodyHex;
+        sctx.fillRect(0, 0, 128, 64);
+        sctx.fillStyle = '#1e293b';
+        sctx.fillRect(24, 8, 34, 22);
+        sctx.fillRect(64, 8, 32, 22);
+        sctx.fillStyle = '#0f172a';
+        sctx.fillRect(58, 8, 4, 22);
+        sctx.strokeStyle = 'rgba(15,23,42,0.35)';
+        sctx.lineWidth = 2;
+        sctx.strokeRect(20, 6, 40, 50);
+        sctx.strokeRect(60, 6, 40, 50);
+        const sideTex = new THREE.CanvasTexture(sc);
+        sideTex.colorSpace = THREE.SRGBColorSpace;
+        const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.45, flatShading: true });
+
+        const lower = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.34, 2.0), bodyMat);
+        lower.position.set(0, 0.34, 0);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.3, 1.08), [sideMat, sideMat, bodyMat, bodyMat, glassMat, glassMat]);
+        cabin.position.set(0, 0.65, -0.08);
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.06), darkTrimMat);
+        grille.position.set(0, 0.34, 1.0);
+        g.add(lower, cabin, grille);
+
+        for (const sx of [-0.34, 0.34]) {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.06), headLightMat);
+          hl.position.set(sx, 0.37, 1.0);
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.06), tailLightMat);
+          tl.position.set(sx, 0.38, -1.0);
+          g.add(hl, tl);
+        }
+        for (const [wx, wz] of [[-0.48, 0.62], [0.48, 0.62], [-0.48, -0.62], [0.48, -0.62]]) {
+          const w = makeWheel(0.18, 0.12);
+          w.position.set(wx, 0.18, wz);
+          wheels.push(w);
+          g.add(w);
+        }
+        return { mesh: g, wheels, halfLen: 1.05 };
+      }
+
+      // 2. 臺中公車／校車（依設計圖：白底＋翡翠綠裙腳＋黃色安全帶＋車頂冷氣＋LED「梧棲幹線」）
+      function createTaichungBus() {
+        const g = new THREE.Group();
+        const wheels = [];
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55, flatShading: true });
+        const greenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.6, flatShading: true });
+
+        // 車側彩繪貼圖
+        const bc = document.createElement('canvas');
+        bc.width = 256; bc.height = 96;
+        const bctx = bc.getContext('2d');
+        bctx.fillStyle = '#f8fafc';
+        bctx.fillRect(0, 0, 256, 96);
+        // 深色車窗列
+        bctx.fillStyle = '#1e293b';
+        for (let i = 0; i < 5; i++) {
+          bctx.fillRect(14 + i * 46, 12, 38, 34);
+        }
+        // 黃色腰線＋翡翠綠裙腳
+        bctx.fillStyle = '#eab308';
+        bctx.fillRect(0, 56, 256, 8);
+        bctx.fillStyle = '#15803d';
+        bctx.fillRect(0, 64, 256, 32);
+        // 車側字樣
+        bctx.fillStyle = '#ffffff';
+        bctx.font = 'bold 14px "Microsoft JhengHei", sans-serif';
+        bctx.fillText('梧棲幹線 臺中公車', 72, 85);
+        const busSideTex = new THREE.CanvasTexture(bc);
+        busSideTex.colorSpace = THREE.SRGBColorSpace;
+        const busSideMat = new THREE.MeshStandardMaterial({ map: busSideTex, roughness: 0.5, flatShading: true });
+
+        // 前方 LED 路線牌貼圖
+        const lc = document.createElement('canvas');
+        lc.width = 128; lc.height = 32;
+        const lctx = lc.getContext('2d');
+        lctx.fillStyle = '#0f172a';
+        lctx.fillRect(0, 0, 128, 32);
+        lctx.fillStyle = '#fbbf24';
+        lctx.font = 'bold 20px "Microsoft JhengHei", sans-serif';
+        lctx.textAlign = 'center';
+        lctx.fillText('梧棲幹線', 64, 23);
+        const ledTex = new THREE.CanvasTexture(lc);
+        ledTex.colorSpace = THREE.SRGBColorSpace;
+        const ledMat = new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: 0xffffff, emissiveIntensity: 0.6 });
+
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(1.18, 1.05, 3.1),
+          [busSideMat, busSideMat, whiteMat, greenMat, whiteMat, whiteMat]
+        );
+        body.position.set(0, 0.76, 0);
+        const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.52, 0.06), glassMat);
+        frontGlass.position.set(0, 0.86, 1.55);
+        const frontLed = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.18, 0.06), ledMat);
+        frontLed.position.set(0, 1.2, 1.55);
+        const frontBumper = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 0.08), greenMat);
+        frontBumper.position.set(0, 0.36, 1.54);
+        const acUnit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 1.25), whiteMat);
+        acUnit.position.set(0, 1.36, 0.2);
+        g.add(body, frontGlass, frontLed, frontBumper, acUnit);
+
+        for (const sx of [-0.42, 0.42]) {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.11, 0.06), headLightMat);
+          hl.position.set(sx, 0.38, 1.57);
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.06), tailLightMat);
+          tl.position.set(sx, 0.42, -1.56);
+          g.add(hl, tl);
+        }
+        for (const [wx, wz] of [[-0.58, 0.95], [0.58, 0.95], [-0.58, -0.95], [0.58, -0.95]]) {
+          const w = makeWheel(0.24, 0.14);
+          w.position.set(wx, 0.24, wz);
+          wheels.push(w);
+          g.add(w);
+        }
+        return { mesh: g, wheels, halfLen: 1.65 };
+      }
+
+      // 3. 港區貨櫃聯結車（依設計圖：橘紅曳引車頭＋銀黑護罩＋深海藍浪紋貨櫃＋「臺中港貨運」）
+      function createPortSemiTruck(contHex = '#1d4ed8') {
+        const g = new THREE.Group();
+        const wheels = [];
+        const cabMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.48, flatShading: true });
+
+        // 浪紋貨櫃貼圖
+        const tc = document.createElement('canvas');
+        tc.width = 256; tc.height = 128;
+        const tctx = tc.getContext('2d');
+        tctx.fillStyle = contHex;
+        tctx.fillRect(0, 0, 256, 128);
+        for (let x = 0; x < 256; x += 12) {
+          tctx.fillStyle = 'rgba(0,0,0,0.18)';
+          tctx.fillRect(x, 6, 5, 116);
+          tctx.fillStyle = 'rgba(255,255,255,0.12)';
+          tctx.fillRect(x + 5, 6, 2, 116);
+        }
+        tctx.fillStyle = '#f8fafc';
+        tctx.font = 'bold 24px "Microsoft JhengHei", sans-serif';
+        tctx.textAlign = 'center';
+        tctx.fillText('臺中港貨運', 128, 72);
+        const contTex = new THREE.CanvasTexture(tc);
+        contTex.colorSpace = THREE.SRGBColorSpace;
+        const contMat = new THREE.MeshStandardMaterial({ map: contTex, roughness: 0.65, flatShading: true });
+
+        // 車頭
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.08, 1.05), cabMat);
+        cab.position.set(0, 0.78, 1.38);
+        const cabWindshield = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.4, 0.06), glassMat);
+        cabWindshield.position.set(0, 1.02, 1.9);
+        const cabGrille = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.42, 0.06), darkTrimMat);
+        cabGrille.position.set(0, 0.54, 1.9);
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.24, 0.6), cabMat);
+        spoiler.position.set(0, 1.42, 1.25);
+
+        // 底盤＋貨櫃
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.16, 3.7), darkTrimMat);
+        chassis.position.set(0, 0.32, -0.15);
+        const container = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.18, 2.75), contMat);
+        container.position.set(0, 1.0, -0.62);
+        g.add(cab, cabWindshield, cabGrille, spoiler, chassis, container);
+
+        for (const sx of [-0.42, 0.42]) {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.06), headLightMat);
+          hl.position.set(sx, 0.38, 1.91);
+          const tl = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.1, 0.06), tailLightMat);
+          tl.position.set(sx, 0.34, -2.01);
+          g.add(hl, tl);
+        }
+        for (const [wx, wz] of [
+          [-0.58, 1.45], [0.58, 1.45],
+          [-0.58, 0.45], [0.58, 0.45],
+          [-0.58, -1.35], [0.58, -1.35],
+          [-0.58, -1.78], [0.58, -1.78]
+        ]) {
+          const w = makeWheel(0.22, 0.14);
+          w.position.set(wx, 0.22, wz);
+          wheels.push(w);
+          g.add(w);
+        }
+        return { mesh: g, wheels, halfLen: 2.05 };
+      }
+
+      // 建立 GMAP 主要幹道雙向靠右循環路徑（避開 3-2 梧棲老街徒步區）
+      function makeTwoWayLoop(pts2d, laneOffset = 0.48) {
+        const outPts = [];
+        const inPts = [];
+        for (let i = 0; i < pts2d.length; i++) {
+          const prev = pts2d[Math.max(0, i - 1)];
+          const next = pts2d[Math.min(pts2d.length - 1, i + 1)];
+          const dx = next[0] - prev[0];
+          const dz = next[1] - prev[1];
+          const len = Math.hypot(dx, dz) || 1;
+          const rx = -dz / len;
+          const rz = dx / len;
+          const p = pts2d[i];
+          outPts.push(new THREE.Vector3(p[0] + rx * laneOffset, 0, p[1] + rz * laneOffset));
+          inPts.unshift(new THREE.Vector3(p[0] - rx * laneOffset, 0, p[1] - rz * laneOffset));
+        }
+        return new THREE.CatmullRomCurve3([...outPts, ...inPts], true, 'centripetal', 0.15);
+      }
+
+      const roadCurves = {
+        lingang: makeTwoWayLoop([[-88, 25], [-71, -20.5], [-63, -42.5], [-54, -64]], 0.52),
+        zhonghua: makeTwoWayLoop([[55, 62], [68, 29], [74.5, 16], [86.5, -2.5], [102, -43]], 0.52),
+        wenhua: makeTwoWayLoop([[-47, -12], [-42.5, -23], [-38.7, -33.5], [-33.5, -46], [-30.4, -53.6]], 0.42),
+        gangbu: makeTwoWayLoop([[-34.5, 56], [-41.7, 73], [-48, 82]], 0.45),
+        gangbuN: makeTwoWayLoop([[15.5, -67.5], [22, -50], [28, -32]], 0.42)
+      };
+
+      const fleetSpecs = [
+        { type: 'truck', cont: '#1d4ed8', route: 'lingang', u: 0.05, speed: 0.042 },
+        { type: 'truck', cont: '#b91c1c', route: 'lingang', u: 0.55, speed: 0.04 },
+        { type: 'sedan', color: '#3b9ae1', route: 'lingang', u: 0.28, speed: 0.058 },
+        { type: 'bus', route: 'zhonghua', u: 0.1, speed: 0.042 },
+        { type: 'sedan', color: '#f1f5f9', route: 'zhonghua', u: 0.42, speed: 0.055 },
+        { type: 'truck', cont: '#1d4ed8', route: 'zhonghua', u: 0.72, speed: 0.038 },
+        { type: 'bus', route: 'wenhua', u: 0.15, speed: 0.075 },
+        { type: 'sedan', color: '#3b9ae1', route: 'wenhua', u: 0.62, speed: 0.09 },
+        { type: 'sedan', color: '#94a3b8', route: 'wenhua', u: 0.88, speed: 0.085 },
+        { type: 'bus', route: 'gangbu', u: 0.25, speed: 0.11 },
+        { type: 'sedan', color: '#f1f5f9', route: 'gangbuN', u: 0.4, speed: 0.09 }
+      ];
+
+      for (const spec of fleetSpecs) {
+        let model;
+        if (spec.type === 'bus') model = createTaichungBus();
+        else if (spec.type === 'truck') model = createPortSemiTruck(spec.cont);
+        else model = createSedan(spec.color);
+
+        scene.add(model.mesh);
+        vehiclesList.push({
+          ...model,
+          curve: roadCurves[spec.route],
+          u: spec.u,
+          baseSpeed: spec.speed,
+          curSpeed: spec.speed
+        });
+      }
     }
     const dustCount = 240;
     const dustPos = new Float32Array(dustCount * 3);
@@ -4256,11 +4614,89 @@
       });
     });
 
-    // 模式切換邏輯
+    // 模式切換邏輯（含 liquid-soft-ui-morph 液態融合動效與 Chromebook 降級）
+    const modeSwitchEl = document.getElementById('mode-switch');
+    const modeGooPill = document.getElementById('mode-goo-pill');
+    const modeGooDroplet = document.getElementById('mode-goo-droplet');
     const modeButtons = document.querySelectorAll('.mode-btn');
     const navBar = document.getElementById('nav-bar');
     const flightPad = document.getElementById('flight-pad');
     const walkPad = document.getElementById('walk-pad');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const fxDisabled = urlParams.get('fx') === '0' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (fxDisabled && modeSwitchEl) {
+      modeSwitchEl.classList.add('no-fx');
+    }
+
+    let pillState = { x: 0, w: 0, initialized: false };
+    let pillAnim = null;
+    let dropletAnim = null;
+    let morphEndTimer = null;
+
+    function updateModeGooPill(targetBtn, animate = true) {
+      if (!targetBtn || !modeSwitchEl || !modeGooPill || fxDisabled) return;
+      const nextX = targetBtn.offsetLeft;
+      const nextW = targetBtn.offsetWidth;
+      if (!nextW) return;
+
+      if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
+      if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
+      if (morphEndTimer) { clearTimeout(morphEndTimer); morphEndTimer = null; }
+
+      if (!animate || !pillState.initialized || typeof modeGooPill.animate !== 'function') {
+        modeSwitchEl.classList.remove('is-morphing');
+        modeGooPill.style.width = `${nextW}px`;
+        modeGooPill.style.transform = `translateX(${nextX}px)`;
+        if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
+        pillState = { x: nextX, w: nextW, initialized: true };
+        return;
+      }
+
+      const prevX = pillState.x;
+      const prevW = pillState.w;
+      const prevCenter = prevX + prevW * 0.5 - 12;
+      const nextCenter = nextX + nextW * 0.5 - 12;
+      const midX = (prevX + nextX) * 0.5;
+      const midW = Math.max(prevW, nextW) * 1.12;
+
+      modeSwitchEl.classList.add('is-morphing');
+
+      pillAnim = modeGooPill.animate(
+        [
+          { transform: `translateX(${prevX}px) scaleX(1) scaleY(1)`, width: `${prevW}px` },
+          { transform: `translateX(${midX}px) scaleX(1.06) scaleY(0.92)`, width: `${midW}px`, offset: 0.45 },
+          { transform: `translateX(${nextX}px) scaleX(0.98) scaleY(1.02)`, width: `${nextW}px`, offset: 0.82 },
+          { transform: `translateX(${nextX}px) scaleX(1) scaleY(1)`, width: `${nextW}px` }
+        ],
+        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+      );
+
+      if (modeGooDroplet) {
+        dropletAnim = modeGooDroplet.animate(
+          [
+            { transform: `translateX(${prevCenter}px) scale(0.9)`, opacity: 1 },
+            { transform: `translateX(${(prevCenter + nextCenter) * 0.5}px) scale(1.15)`, opacity: 1, offset: 0.5 },
+            { transform: `translateX(${nextCenter}px) scale(0.55)`, opacity: 0.9, offset: 0.85 },
+            { transform: `translateX(${nextCenter}px) scale(0.4)`, opacity: 0 }
+          ],
+          { duration: 420, easing: 'cubic-bezier(0.32, 0.94, 0.6, 1)', fill: 'forwards' }
+        );
+      }
+
+      const finishMorph = () => {
+        modeSwitchEl.classList.remove('is-morphing');
+        modeGooPill.style.width = `${nextW}px`;
+        modeGooPill.style.transform = `translateX(${nextX}px)`;
+        if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
+        if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
+        if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
+      };
+
+      pillAnim.onfinish = finishMorph;
+      morphEndTimer = setTimeout(finishMorph, 460);
+      pillState = { x: nextX, w: nextW, initialized: true };
+    }
 
     function switchMode(nextMode) {
       if (currentMode === nextMode) return;
@@ -4271,7 +4707,13 @@
       if (currentMode === 'walk') { refX = kidState.x; refZ = kidState.z; }
 
       currentMode = nextMode;
-      modeButtons.forEach((b) => b.classList.toggle('active', b.dataset.mode === nextMode));
+      let activeBtn = null;
+      modeButtons.forEach((b) => {
+        const isActive = b.dataset.mode === nextMode;
+        b.classList.toggle('active', isActive);
+        if (isActive) activeBtn = b;
+      });
+      updateModeGooPill(activeBtn, true);
       flyLerp = null;
 
       birdGroup.visible = nextMode === 'flight';
@@ -4310,6 +4752,7 @@
     modeButtons.forEach((btn) => {
       btn.addEventListener('click', () => switchMode(btn.dataset.mode));
     });
+    updateModeGooPill(document.querySelector('.mode-btn.active'), false);
 
     // 怎麼玩彈窗
     const helpModal = document.getElementById('help-modal');
@@ -4547,9 +4990,35 @@
         applyTimeOfDay(TIME_MODES[timeModeIdx]);
       }
 
-      // 水面高光與輕量波紋動畫（僅針對海面，不做全場景反射）
+      // 水面高光與輕量波紋動畫 + 排水溝流動水紋捲動
+      canalFlowTex.offset.x -= dt * 0.9;
       if (enableWaterFx) {
         seaMesh.position.y = 0.2 + Math.sin(elapsed * 1.4) * 0.06;
+      }
+
+      // 道路循環車流更新（貼合地形坡度＋車輪滾動＋接近步行學生自動禮讓）
+      for (const v of vehiclesList) {
+        const pt = v.curve.getPointAt(v.u);
+        const ptNext = v.curve.getPointAt((v.u + 0.008) % 1);
+        const py = getTerrainHeight(pt.x, pt.z) + 0.06;
+        const ny = getTerrainHeight(ptNext.x, ptNext.z) + 0.06;
+
+        let targetSpeed = v.baseSpeed;
+        if (currentMode === 'walk') {
+          const distToKid = Math.hypot(kidState.x - pt.x, kidState.z - pt.z);
+          if (distToKid < v.halfLen + 2.8) {
+            targetSpeed = 0;
+          }
+        }
+        v.curSpeed += (targetSpeed - v.curSpeed) * Math.min(1, dt * 8);
+        v.u = (v.u + v.curSpeed * dt) % 1;
+
+        v.mesh.position.set(pt.x, py, pt.z);
+        v.mesh.lookAt(ptNext.x, ny, ptNext.z);
+        const wheelSpin = v.curSpeed * dt * 260;
+        for (const w of v.wheels) {
+          w.rotation.x += wheelSpin;
+        }
       }
       if (volumetricBeamsGroup.visible) {
         dustPoints.rotation.y = elapsed * 0.03;
@@ -4681,8 +5150,20 @@
           const nextX = THREE.MathUtils.clamp(kidState.x + worldDX * WALK_MOVE_SPEED * dt, -118, 126);
           const nextZ = THREE.MathUtils.clamp(kidState.z + worldDZ * WALK_MOVE_SPEED * dt, -86, 86);
           const safePos = resolveBuildingCollision(nextX, nextZ, 0.55);
-          kidState.x = safePos.x;
-          kidState.z = safePos.z;
+          // 動態車輛碰撞推開（不穿模）
+          let vx = safePos.x, vz = safePos.z;
+          for (const v of vehiclesList) {
+            const dx = vx - v.mesh.position.x;
+            const dz = vz - v.mesh.position.z;
+            const minR = v.halfLen * 0.72 + 0.55;
+            const dist = Math.hypot(dx, dz);
+            if (dist < minR && dist > 0.001) {
+              vx = v.mesh.position.x + (dx / dist) * minR;
+              vz = v.mesh.position.z + (dz / dist) * minR;
+            }
+          }
+          kidState.x = vx;
+          kidState.z = vz;
           kidState.yaw = Math.atan2(-worldDX, -worldDZ);
 
           // 走路手腳自然交替擺動
@@ -4764,6 +5245,7 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
       composer.setSize(window.innerWidth, window.innerHeight);
+      updateModeGooPill(document.querySelector('.mode-btn.active'), false);
     });
   </script>
 </body>
