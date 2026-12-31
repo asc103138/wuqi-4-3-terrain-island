@@ -3338,6 +3338,140 @@
           curSpeed: spec.speed
         });
       }
+
+      // 自動為地圖上每一條符合長度的平面道路補齊循環車流（每段 1 輛，最多補 28 輛，兼顧熱鬧度與 Chromebook 效能）
+      const sedanColors = ['#3b9ae1', '#f1f5f9', '#94a3b8', '#ef4444', '#f59e0b'];
+      const seenRoadKeys = new Set();
+      let autoVehCount = 0;
+      for (const r of WUQI_ENV_DATA.roads) {
+        if (autoVehCount >= 28) break;
+        if (r.t !== 'primary' && r.t !== 'secondary' && r.t !== 'tertiary') continue;
+        if (r.n && (r.n.includes('陸橋') || r.n.includes('大橋') || r.n.includes('高架') || r.n.includes('快速公路'))) continue;
+        const pts = r.p.filter(([x, z]) => Math.abs(x) <= 118 && Math.abs(z) <= 78);
+        if (pts.length < 2) continue;
+        const routeObj = makePolylineRoute(pts, r.t === 'primary');
+        if (routeObj.total < 14) continue;
+        // 以中點網格去重，避免同路段重疊擠滿車
+        const mid = routeObj.sample(routeObj.total * 0.5);
+        const key = `${Math.round(mid.x / 10)},${Math.round(mid.z / 10)}`;
+        if (seenRoadKeys.has(key)) continue;
+        seenRoadKeys.add(key);
+
+        let model;
+        if (r.t === 'primary' && autoVehCount % 3 === 0) model = createPortSemiTruck(autoVehCount % 2 === 0 ? '#1d4ed8' : '#b91c1c');
+        else if (autoVehCount % 4 === 1) model = createTaichungBus();
+        else model = createSedan(sedanColors[autoVehCount % sedanColors.length]);
+
+        model.mesh.scale.setScalar(0.62);
+        scene.add(model.mesh);
+        const routeKey = `auto_${autoVehCount}`;
+        const spd = r.t === 'primary' ? (5.8 + (autoVehCount % 3) * 0.8) : (4.2 + (autoVehCount % 3) * 0.6);
+        vehiclesList.push({
+          ...model,
+          halfLen: model.halfLen * 0.62,
+          routeKey,
+          route: routeObj,
+          dist: ((autoVehCount * 0.37) % 1) * routeObj.total,
+          baseSpeed: spd,
+          curSpeed: spd
+        });
+        autoVehCount++;
+      }
+    }
+
+    // =========================================================================
+    // 5.4C 路人與老街逛街人潮（無對話框、無漂浮標籤，純粹讓小鎮與每條道路充滿生氣）
+    // =========================================================================
+    const pedestriansList = [];
+    {
+      const pedShirtColors = [0x3b82f6, 0xef4444, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899, 0x14b8a6, 0xf97316, 0x64748b];
+      const pedPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, flatShading: true });
+      const pedSkinMat = new THREE.MeshStandardMaterial({ color: 0xfad2b4, roughness: 0.8, flatShading: true });
+      const pedHairMat = new THREE.MeshStandardMaterial({ color: 0x2f1e14, roughness: 0.9, flatShading: true });
+      const pedHeadGeo = new THREE.SphereGeometry(0.16, 7, 6);
+      const pedHairGeo = new THREE.SphereGeometry(0.165, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.55);
+      const pedTorsoGeo = new THREE.BoxGeometry(0.28, 0.36, 0.16);
+      const pedLimbGeo = new THREE.BoxGeometry(0.08, 0.28, 0.08);
+
+      function createAmbientPedestrian(colorHex) {
+        const g = new THREE.Group();
+        const sMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.82, flatShading: true });
+        const head = new THREE.Mesh(pedHeadGeo, pedSkinMat);
+        head.position.set(0, 0.92, 0);
+        const hair = new THREE.Mesh(pedHairGeo, pedHairMat);
+        hair.position.set(0, 0.94, 0);
+        const torso = new THREE.Mesh(pedTorsoGeo, sMat);
+        torso.position.set(0, 0.58, 0);
+
+        const armL = new THREE.Mesh(pedLimbGeo, sMat);
+        armL.position.set(-0.18, 0.58, 0);
+        const armR = new THREE.Mesh(pedLimbGeo, sMat);
+        armR.position.set(0.18, 0.58, 0);
+        const legL = new THREE.Mesh(pedLimbGeo, pedPantsMat);
+        legL.position.set(-0.08, 0.24, 0);
+        const legR = new THREE.Mesh(pedLimbGeo, pedPantsMat);
+        legR.position.set(0.08, 0.24, 0);
+
+        g.add(head, hair, torso, armL, armR, legL, legR);
+        return { mesh: g, armL, armR, legL, legR };
+      }
+
+      // 1. 梧棲老街石板步道內逛街人潮（8 位）
+      const osCx = -48.5, osCz = -34.0, osUx = 0.367, osUz = -0.930, osNx = 0.930, osNz = 0.367;
+      for (let i = 0; i < 8; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const off = side * (1.2 + (i % 3) * 0.7);
+        const ax = osCx + osUx * -9.5 + osNx * off;
+        const az = osCz + osUz * -9.5 + osNz * off;
+        const bx = osCx + osUx * 9.5 + osNx * off;
+        const bz = osCz + osUz * 9.5 + osNz * off;
+        const ped = createAmbientPedestrian(pedShirtColors[i % pedShirtColors.length]);
+        scene.add(ped.mesh);
+        pedestriansList.push({
+          ...ped,
+          ax, az, bx, bz,
+          t: (i * 0.13) % 1,
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 0.08 + (i % 3) * 0.025,
+          phase: i * 1.1
+        });
+      }
+
+      // 2. 每一條平面道路兩側人行道路人（最多 32 位，安全走在柏油路面外側）
+      const pedSeen = new Set();
+      let pedCount = 0;
+      for (const r of WUQI_ENV_DATA.roads) {
+        if (pedCount >= 32) break;
+        if (r.t !== 'primary' && r.t !== 'secondary' && r.t !== 'tertiary') continue;
+        if (r.n && (r.n.includes('陸橋') || r.n.includes('大橋') || r.n.includes('高架') || r.n.includes('快速公路'))) continue;
+        const pts = r.p.filter(([x, z]) => Math.abs(x) <= 116 && Math.abs(z) <= 76);
+        if (pts.length < 2) continue;
+        const p0 = pts[0], p1 = pts[pts.length - 1];
+        const segLen = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+        if (segLen < 10) continue;
+        const key = `${Math.round((p0[0] + p1[0]) / 24)},${Math.round((p0[1] + p1[1]) / 24)}`;
+        if (pedSeen.has(key)) continue;
+        pedSeen.add(key);
+
+        const dx = (p1[0] - p0[0]) / segLen, dz = (p1[1] - p0[1]) / segLen;
+        const nx = -dz, nz = dx;
+        const side = pedCount % 2 === 0 ? 1 : -1;
+        const sidewalkOff = (r.t === 'primary' ? 1.58 : 1.14) * side;
+        const ax = p0[0] + nx * sidewalkOff, az = p0[1] + nz * sidewalkOff;
+        const bx = p1[0] + nx * sidewalkOff, bz = p1[1] + nz * sidewalkOff;
+
+        const ped = createAmbientPedestrian(pedShirtColors[(pedCount + 3) % pedShirtColors.length]);
+        scene.add(ped.mesh);
+        pedestriansList.push({
+          ...ped,
+          ax, az, bx, bz,
+          t: (pedCount * 0.23) % 1,
+          dir: side,
+          speed: 0.05 + (pedCount % 4) * 0.015,
+          phase: pedCount * 0.85
+        });
+        pedCount++;
+      }
     }
     const dustCount = 240;
     const dustPos = new Float32Array(dustCount * 3);
@@ -5626,6 +5760,25 @@
         for (const w of v.wheels) {
           w.rotation.x += wheelSpin;
         }
+      }
+
+      // 路人與老街逛街人潮行走動畫（來回漫步＋自然擺手擺腳）
+      for (const p of pedestriansList) {
+        p.t += p.dir * p.speed * dt;
+        if (p.t >= 1) { p.t = 1; p.dir = -1; }
+        else if (p.t <= 0) { p.t = 0; p.dir = 1; }
+        const px = p.ax + (p.bx - p.ax) * p.t;
+        const pz = p.az + (p.bz - p.az) * p.t;
+        const py = getTerrainHeight(px, pz) + 0.05;
+        p.mesh.position.set(px, py, pz);
+        const fx = (p.bx - p.ax) * p.dir;
+        const fz = (p.bz - p.az) * p.dir;
+        p.mesh.rotation.y = Math.atan2(fx, fz);
+        const sw = Math.sin(elapsed * 7.5 + p.phase) * 0.45;
+        p.armL.rotation.x = sw;
+        p.armR.rotation.x = -sw;
+        p.legL.rotation.x = -sw;
+        p.legR.rotation.x = sw;
       }
       if (volumetricBeamsGroup.visible) {
         dustPoints.rotation.y = elapsed * 0.03;
