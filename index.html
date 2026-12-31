@@ -542,6 +542,7 @@
   </div>
 
   <div class="top-right-actions">
+    <div class="progress-badge" id="focus-status-badge" style="background:#eef2ff;color:#3730a3;border-color:#6366f1;">專注中｜離開 0 次</div>
     <div class="progress-badge" id="progress-badge">關卡 1/5｜已聊 0/14</div>
     <button class="quiz-launch-btn" id="quiz-launch-btn">測驗（未解鎖）</button>
     <button class="notes-btn" id="notes-btn">探險筆記與行動卡</button>
@@ -549,6 +550,15 @@
     <button class="daynight-btn" id="daynight-toggle-btn">日夜：白天</button>
     <button class="firework-btn" id="firework-toggle-btn">跨年煙火：關</button>
     <button class="help-btn" id="help-btn">怎麼玩？</button>
+  </div>
+
+  <div class="focus-overlay open" id="focus-overlay" style="backdrop-filter:blur(12px);background:rgba(15,23,42,0.88);">
+    <div class="focus-card" id="focus-card">
+      <h2 id="focus-title">🔒 課程專注全螢幕模式</h2>
+      <p id="focus-msg">為確保學習專注，本課程需於<strong>全螢幕專注模式</strong>下進行。探索期間若切換分頁、點擊其他視窗或跳出全螢幕，畫面將自動鎖定並記錄離開次數與秒數。</p>
+      <div id="focus-stats" style="font-weight:700;color:#be123c;margin-bottom:14px;font-size:15px;"></div>
+      <button class="exam-primary" id="focus-resume-btn" style="font-size:18px;padding:13px 22px;">進入全螢幕開始課程</button>
+    </div>
   </div>
 
   <div class="quiz-modal" id="quiz-modal">
@@ -2988,11 +2998,137 @@
 
     updateStageAndUnlockUI();
 
-    // 全螢幕觸控與鍵盤防誤觸（鎖定長按右鍵、瀏覽器雙指縮放、Esc 關閉彈窗）
+    // =========================================================================
+    // 5.9 強化版學生專注管制模式（開局強制全螢幕 + 失焦/切分頁即模糊鎖死 + 5秒冷卻 + 防重整洗白）
+    // =========================================================================
+    let focusStarted = false;
+    let focusLostCount = Number(sessionStorage.getItem('wuqi_focus_lost') || 0);
+    let focusLostSec = Number(sessionStorage.getItem('wuqi_focus_sec') || 0);
+    let focusAwayStart = null;
+    let cooldownTimer = null;
+
+    const focusOverlay = document.getElementById('focus-overlay');
+    const focusTitleEl = document.getElementById('focus-title');
+    const focusMsgEl = document.getElementById('focus-msg');
+    const focusStatsEl = document.getElementById('focus-stats');
+    const focusResumeBtn = document.getElementById('focus-resume-btn');
+    const focusStatusBadge = document.getElementById('focus-status-badge');
+
+    function syncFocusBadge() {
+      if (focusLostCount > 0) {
+        focusStatusBadge.style.background = '#fff1f2';
+        focusStatusBadge.style.color = '#9f1239';
+        focusStatusBadge.style.borderColor = '#e11d48';
+        focusStatusBadge.textContent = `⚠ 專注離開 ${focusLostCount} 次（${focusLostSec}秒）`;
+      } else {
+        focusStatusBadge.style.background = '#eef2ff';
+        focusStatusBadge.style.color = '#3730a3';
+        focusStatusBadge.style.borderColor = '#6366f1';
+        focusStatusBadge.textContent = '專注中｜離開 0 次';
+      }
+      sessionStorage.setItem('wuqi_focus_lost', String(focusLostCount));
+      sessionStorage.setItem('wuqi_focus_sec', String(focusLostSec));
+    }
+    syncFocusBadge();
+
+    function playFocusAlertBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ac = new AudioCtx();
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(780, ac.currentTime);
+        osc.frequency.setValueAtTime(520, ac.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.22, ac.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.42);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start();
+        osc.stop(ac.currentTime + 0.44);
+      } catch (_) {}
+    }
+
+    function startLockCooldown(seconds) {
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      let left = seconds;
+      focusResumeBtn.disabled = true;
+      focusResumeBtn.style.background = '#94a3b8';
+      focusResumeBtn.style.cursor = 'not-allowed';
+      focusResumeBtn.textContent = `請專心回到課程（冷卻 ${left} 秒）`;
+      cooldownTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          cooldownTimer = null;
+          focusResumeBtn.disabled = false;
+          focusResumeBtn.style.background = '#1d5d8f';
+          focusResumeBtn.style.cursor = 'pointer';
+          focusResumeBtn.textContent = '重新進入全螢幕繼續課程';
+        } else {
+          focusResumeBtn.textContent = `請專心回到課程（冷卻 ${left} 秒）`;
+        }
+      }, 1000);
+    }
+
+    function triggerFocusLock(reason) {
+      if (!focusStarted) return;
+      if (!focusOverlay.classList.contains('open')) {
+        focusLostCount++;
+        focusAwayStart = Date.now();
+        syncFocusBadge();
+        playFocusAlertBeep();
+        focusTitleEl.textContent = '⚠️ 專注管制：畫面已鎖定';
+        focusMsgEl.innerHTML = `偵測到「<strong>${reason}</strong>」！課程畫面已暫停並鎖定，請遵守課堂規範留在本頁。`;
+        focusStatsEl.textContent = `累計離開專注：${focusLostCount} 次（總計 ${focusLostSec} 秒）`;
+        focusOverlay.classList.add('open');
+        startLockCooldown(5);
+      }
+    }
+
+    focusResumeBtn.addEventListener('click', async () => {
+      if (focusResumeBtn.disabled) return;
+      if (focusAwayStart) {
+        focusLostSec += Math.max(1, Math.round((Date.now() - focusAwayStart) / 1000));
+        focusAwayStart = null;
+        syncFocusBadge();
+      }
+      focusStarted = true;
+      focusOverlay.classList.remove('open');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {}
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) triggerFocusLock('切換分頁或縮小視窗');
+    });
+    window.addEventListener('blur', () => {
+      triggerFocusLock('視窗失去焦點（切換至其他程式）');
+    });
+    document.addEventListener('fullscreenchange', () => {
+      if (focusStarted && !document.fullscreenElement) {
+        triggerFocusLock('跳出全螢幕模式');
+      }
+    });
+    window.addEventListener('beforeunload', (e) => {
+      if (focusStarted) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // 全螢幕觸控與鍵盤防誤觸（鎖定長按右鍵、瀏覽器雙指縮放、F11/F5、Esc 關閉彈窗）
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     document.addEventListener('gesturestart', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Escape') {
+      if (e.code === 'F5' || (e.ctrlKey && (e.code === 'KeyR' || e.code === 'KeyW' || e.code === 'KeyT' || e.code === 'KeyN'))) {
+        e.preventDefault();
+      }
+      if (e.code === 'Escape' && !focusOverlay.classList.contains('open')) {
         if (helpModal.classList.contains('open')) helpModal.classList.remove('open');
         if (notesModal.classList.contains('open')) notesModal.classList.remove('open');
         if (isDialogueOpen) document.getElementById('dialogue-close').click();
@@ -3418,7 +3554,8 @@
         isDialogueOpen ||
         notesModal.classList.contains('open') ||
         quizModal.classList.contains('open') ||
-        helpModal.classList.contains('open');
+        helpModal.classList.contains('open') ||
+        focusOverlay.classList.contains('open');
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.isComposing || modalOpen) {
         return;
       }
