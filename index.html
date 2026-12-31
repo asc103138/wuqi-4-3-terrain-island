@@ -2494,6 +2494,7 @@
       if (Math.abs(lm.x) > 130 || Math.abs(lm.z) > 90) continue;
       if (lm.cat === 'center') continue;
       if (lm.name.includes('摩天輪')) continue; // 已有專屬摩天輪模型
+      if (lm.name.includes('梧棲老街') || lm.name.includes('梧棲文化出張所')) continue; // 已由 buildWuqiOldStreet() 建置紅磚騎樓街屋群與文化出張所
 
       const safePos = nudgeOffRoad(lm.x, lm.z, 3.2);
       const lx = safePos.x;
