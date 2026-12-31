@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>飛越梧棲中正國小・4-3 現代的節日探索島（真實地理骨架）</title>
+  <title>飛越梧棲老街・3-2 家鄉老街 × 4-3 現代的節日探索島</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -18,6 +18,13 @@
     button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 3px solid #f59e0b;
       outline-offset: 2px;
+    }
+    .tag-badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; margin-right: 6px; vertical-align: middle;
+    }
+    .tag-32 { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .tag-43 { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
     }
     #canvas-container { width: 100%; height: 100%; display: block; }
     #labels-layer {
@@ -182,27 +189,57 @@
     }
 
     /* 對話框 */
+    /* [tactile-ui-transitions] 有手感的彈窗進離場（進場帶過衝、離場更快）與按鈕按壓回饋 */
+    button {
+      transition: transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    @keyframes modalPopIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .notes-modal.open .notes-card,
+    .quiz-modal.open .quiz-card {
+      animation: modalPopIn 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button, .dialogue-box, .notes-modal.open .notes-card, .quiz-modal.open .quiz-card {
+        transition: none !important; animation: none !important;
+      }
+    }
+
     /* [ui-polish-20-details] 介面精緻度細節：中文行高 1.7、標題收緊 balance、44px 觸控高度、非純黑內文、表格淡格線、等寬數字、保留焦點框 */
     button:focus-visible, input:focus-visible, select:focus-visible {
       outline: 3px solid #2563eb;
       outline-offset: 2px;
     }
     .dialogue-box {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 20px; left: 50%;
+      transform: translate(-50%, 18px) scale(0.96); opacity: 0; pointer-events: none;
       width: min(680px, 92vw);
       background: rgba(255, 255, 255, 0.97);
       border: 3px solid #244763; border-radius: 16px;
       padding: 20px 24px; z-index: 45;
-      display: none; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+      transition: transform 0.14s ease-in, opacity 0.14s ease-in;
     }
-    .dialogue-box.open { display: flex; }
+    .dialogue-box.open {
+      transform: translate(-50%, 0) scale(1); opacity: 1; pointer-events: auto;
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease-out;
+    }
     .dialogue-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .dialogue-name { font-size: 20px; font-weight: 700; color: #1e293b; line-height: 1.3; }
     .dialogue-place { font-size: 13.5px; color: #475569; font-weight: 700; }
     .dialogue-text { font-size: 17px; line-height: 1.7; color: #334155; }
+    .dialogue-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+    .dialogue-speak {
+      background: #0f766e; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 16px; min-height: 44px; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .dialogue-speak.speaking { background: #b45309; }
     .dialogue-close {
-      align-self: flex-end; background: #1d5d8f; color: #fff;
+      background: #1d5d8f; color: #fff;
       border: none; border-radius: 10px; padding: 10px 22px; min-height: 44px;
       font-size: 16px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
@@ -537,14 +574,14 @@
   <div id="labels-layer"></div>
 
   <div class="hud-header">
-    <h1>飛越梧棲中正國小・4-3 現代的節日探索島</h1>
+    <h1>飛越梧棲老街・3-2 × 4-3 探索島</h1>
     <p class="subtitle">
-      示意模型（高度與距離略為誇張縮放），以梧棲中正國小為中心連接臺中港至大肚台地西坡。
+      以「梧棲老街（3-2）」為起點主軸，串聯臺中港至中正國小、大肚台地（4-3 現代節日）。
     </p>
-    <div class="quest-bar" id="quest-bar">任務關卡 1/5：臺中港海線（請先找阿海、小書）</div>
+    <div class="quest-bar" id="quest-bar">任務關卡 1/6：3-2 梧棲老街主軸</div>
     <div class="zone-card">
-      <div class="zone-card-title" id="zone-name">目前位置：梧棲海岸平原（中正國小）</div>
-      <div class="zone-card-desc" id="zone-desc">4-3 主題：國家重要節日與各行各業的節日</div>
+      <div class="zone-card-title" id="zone-name">目前位置：梧棲老街入口（3-2 主軸）</div>
+      <div class="zone-card-desc" id="zone-desc">3-2 主軸：老街形成・紅磚拱圈騎樓・牌樓・老店與保存活化</div>
     </div>
     <div class="profile-bar-wrap">
       <div class="profile-labels">
@@ -563,8 +600,8 @@
       <button class="mode-btn" data-mode="walk">3 步行</button>
     </div>
     <div class="nav-bar" id="nav-bar">
+      <button class="nav-btn" data-x="-47" data-z="-34">梧棲老街（3-2 主軸）</button>
       <button class="nav-btn" data-x="-106" data-z="-50">臺中港海線（地球日）</button>
-      <button class="nav-btn" data-x="-48" data-z="-34">梧棲老街（多元文化）</button>
       <button class="nav-btn" data-x="0" data-z="0">中正國小（校園慶典）</button>
       <button class="nav-btn" data-x="12" data-z="24">浩天宮・學區（各行各業）</button>
       <button class="nav-btn" data-x="92" data-z="10">大肚台地坡腳（親恩節）</button>
@@ -572,7 +609,7 @@
   </div>
 
   <div class="top-right-actions">
-    <div class="progress-badge" id="progress-badge">關卡 1/5｜已聊 0/14</div>
+    <div class="progress-badge" id="progress-badge">關卡 1/6｜已聊 0/18</div>
     <button class="quiz-launch-btn" id="quiz-launch-btn">測驗（未解鎖）</button>
     <button class="notes-btn" id="notes-btn">探險筆記與行動卡</button>
     <button class="zone-toggle-btn" id="zone-toggle-btn">分區色塊：關</button>
@@ -601,16 +638,53 @@
       </div>
       <div id="dialogue-ans-fb" style="font-size:13.5px;font-weight:700;margin-top:5px;"></div>
     </div>
-    <button class="dialogue-close" id="dialogue-close">謝謝你，再見</button>
+    <div class="dialogue-actions">
+      <button class="dialogue-speak" id="dialogue-speak">🔊 朗讀對話</button>
+      <button class="dialogue-close" id="dialogue-close">謝謝你，再見</button>
+    </div>
   </div>
 
   <div class="notes-modal" id="notes-modal">
     <div class="notes-card">
-      <h2>4-2 傳統節慶 × 4-3 現代節日・探險筆記（含曆法對照＋行動卡）</h2>
+      <h2>3-2 梧棲老街 × 4-3 現代節日・探險筆記與行動卡</h2>
       <table class="notes-table" id="notes-table"></table>
 
       <div class="quiz-section" style="margin-bottom:16px;">
-        <h3>4-2 傳統節慶 × 4-3 現代節日・農曆 vs. 國曆對照小卡</h3>
+        <h3><span class="tag-badge tag-32">3-2 老街</span> 課習重點・梧棲老街建築與變遷觀察表</h3>
+        <table class="notes-table">
+          <tr><th>觀察項目</th><th>特色說明（課本 3-2 重點）</th><th>梧棲老街在地實例</th></tr>
+          <tr><td><strong>形成原因</strong></td><td>靠近港口、河川渡口或交通要道，商旅聚集形成市集。</td><td>昔日緊鄰<strong>梧棲港（竹筏港）</strong>，海運貿易興盛帶動街屋林立。</td></tr>
+          <tr><td><strong>騎樓（亭仔腳）</strong></td><td>一樓臨街相連的走廊空間，讓行人<strong>遮陽避雨</strong>並方便逛街。</td><td>老街兩側紅磚拱圈騎樓連成一線，雨天也能輕鬆走訪老店。</td></tr>
+          <tr><td><strong>牌樓（山牆）</strong></td><td>屋頂正面上方有雕花裝飾的高牆，象徵家族與商號門面。</td><td>街屋頂端保留<strong>巴洛克式圓弧／階梯山牆</strong>與洗石子立面。</td></tr>
+          <tr><td><strong>傳統行業</strong></td><td>百年餅店、中藥房、雜貨鋪、木屐行等貼近日常的老店。</td><td>如老街百年餅店、老藥房，近年轉型<strong>特色伴手禮</strong>吸引遊客。</td></tr>
+          <tr><td><strong>保存與活化</strong></td><td>修復老建築並賦予文化展示、體驗等新用途，延續家鄉記憶。</td><td>舊警察宿舍群修復再利用為「<strong>梧棲文化出張所</strong>」。</td></tr>
+        </table>
+      </div>
+
+      <div class="quiz-section" style="margin-bottom:16px;">
+        <h3><span class="tag-badge tag-32">3-2 老街</span> 梧棲老街古今對照／變遷時間軸</h3>
+        <table class="notes-table">
+          <tr><th>時期</th><th>主要樣貌與功能</th><th>變遷原因</th></tr>
+          <tr><td><strong>早期（清代～日治）</strong></td><td>梧棲港商船雲集，老街是海線最熱鬧的貨物集散與商業中心，建起紅磚騎樓與巴洛克牌樓。</td><td>港口航運與交通便利帶動商業繁榮。</td></tr>
+          <tr><td><strong>轉折期（戰後現代化）</strong></td><td>大馬路開闢與大型現代商場興起，老街人潮減少、部分傳統行業歇業或外移。</td><td>交通路線改變與現代化消費習慣衝擊。</td></tr>
+          <tr><td><strong>今日（保存與活化）</strong></td><td>社區居民與政府合作保存古蹟，將舊宿舍改建為「梧棲文化出張所」，結合老店與節慶觀光重生。</td><td>家鄉文化保存意識抬頭，舊空間賦予新功能。</td></tr>
+        </table>
+      </div>
+
+      <div class="quiz-section" style="margin-bottom:16px;">
+        <h3>[圖解] 一年 12 個月・傳統與現代節慶時間軸（點月份看重點）</h3>
+        <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:12px;overflow-x:auto;">
+          <svg id="festival-timeline-svg" viewBox="0 0 720 110" style="width:100%;min-width:560px;height:auto;display:block;">
+            <line x1="30" y1="48" x2="690" y2="48" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div id="timeline-detail" style="margin-top:8px;padding:10px 12px;background:#f1f5f9;border-radius:8px;font-size:14.5px;color:#1e293b;font-weight:700;">
+            點上方任一月份圓點，即可查看「國曆 / 農曆」代表節日對照！
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-section" style="margin-bottom:16px;">
+        <h3><span class="tag-badge tag-43">4-3 節日</span> 4-2 傳統節慶 × 4-3 現代節日・農曆 vs. 國曆對照小卡</h3>
         <table class="notes-table">
           <tr><th>曆法分類</th><th>代表節日</th><th>日期與主要習俗</th></tr>
           <tr><td><strong>國曆（陽曆）</strong></td><td>跨年・開國紀念日</td><td>國曆 12 月 31 日跨年倒數、1 月 1 日元旦升旗典禮</td></tr>
@@ -637,8 +711,30 @@
         <div id="notes-quiz-list"></div>
       </div>
 
+      <div class="action-card-box" style="margin-bottom:14px;background:#fff7ed;border-color:#fdba74;">
+        <h3 style="color:#9a3412;"><span class="tag-badge tag-32">3-2 老街</span> 習作重點・梧棲老街保存與活化行動卡（本機填寫，可下載圖卡）</h3>
+        <div class="action-card-grid">
+          <label>我想守護或推廣的老街特色：
+            <select id="ac32-feature">
+              <option value="紅磚拱圈騎樓與巴洛克牌樓|認識老街建築智慧，愛護古蹟牆面不亂塗鴉">紅磚拱圈騎樓與巴洛克牌樓</option>
+              <option value="梧棲老街百年傳統老店|支持在地傳統餅店與老商號，向親友介紹老店故事">梧棲老街百年傳統老店</option>
+              <option value="梧棲文化出張所（古蹟活化）|參觀修復後的文化空間，參與社區導覽與展覽">梧棲文化出張所（古蹟活化）</option>
+              <option value="老街清潔與友善導覽|到老街旅遊時隨手帶走垃圾，禮貌介紹家鄉歷史">老街清潔與友善導覽</option>
+            </select>
+          </label>
+          <label>班級座號代號（勿填真實姓名）：
+            <input id="ac32-student" type="text" placeholder="例如：403-15號" />
+          </label>
+          <label>我的老街活化小點子／行動：
+            <input id="ac32-action" type="text" placeholder="例如：我會帶家人走進梧棲老街騎樓，聽百年老店的故事並拍下牌樓介紹給同學！" />
+          </label>
+          <button class="action-dl-btn" id="ac32-save-btn" style="background:#ea580c;">儲存 3-2 老街行動卡並下載圖卡</button>
+          <div id="ac32-status" style="font-weight:700;color:#9a3412;"></div>
+        </div>
+      </div>
+
       <div class="action-card-box">
-        <h3>習作第 38 頁・我的節日小小行動卡（本機填寫，可下載圖卡交作業）</h3>
+        <h3><span class="tag-badge tag-43">4-3 節日</span> 習作第 38 頁・我的節日小小行動卡（本機填寫，可下載圖卡交作業）</h3>
         <div class="action-card-grid">
           <label>選擇響應節日：
             <select id="ac-festival">
@@ -703,11 +799,11 @@
   </div>
 
   <div class="hud-legend">
-    <h2>梧棲實景分區 × 4-3 現代節日對應</h2>
+    <h2>梧棲實景分區 × 3-2 老街 × 4-3 節日</h2>
     <div class="legend-list">
+      <div class="legend-item"><span class="swatch" style="background:#c9966b;"></span><strong>主軸｜梧棲老街與廟埕</strong>（3-2 騎樓牌樓・老店活化 × 4-3 多元文化）</div>
       <div class="legend-item"><span class="swatch" style="background:#3b8ec2;"></span>西側臺中港海線｜議題節日（地球日淨灘・風電）</div>
       <div class="legend-item"><span class="swatch" style="background:#7eb97a;"></span>梧棲海岸平原｜中正國小・各行各業與國家慶典</div>
-      <div class="legend-item"><span class="swatch" style="background:#c9966b;"></span>老街與廟埕區｜外來文化與多元節慶</div>
       <div class="legend-item"><span class="swatch" style="background:#4b8a5a;"></span>東側大肚台地坡腳｜人生階段感恩山林</div>
       <div class="legend-item"><span class="swatch" style="background:#45a5d6;"></span>梧棲大排・五福圳・南簡排水</div>
     </div>
@@ -1422,6 +1518,7 @@
             const bz = z1 + dirZ * d + normZ * (2.15 * side);
             if (bx < -108 || bx > 95 || Math.abs(bz) > 80) continue;
             if (Math.hypot(bx, bz) < 10) continue; // 避開中正國小操場
+            if (bx >= -55 && bx <= -39 && bz >= -40 && bz <= -28) continue; // 保留給 3-2 梧棲老街專屬紅磚騎樓街屋群
             // 檢查不與已蓋透天重疊
             let tooClose = false;
             for (const p of placedHouses) {
@@ -1763,6 +1860,139 @@
       xmasStar.position.set(-42.5, cy + 2.95, -36.5);
       lanternGroup.add(xmasTree, xmasStar);
       scene.add(lanternGroup);
+
+      // B2. [3-2 主軸] 梧棲老街專屬 3D 建築群：紅磚拱圈騎樓＋巴洛克牌樓（山牆）＋傳統老店招牌＋文化出張所
+      (function buildWuqiOldStreet() {
+        function createRedBrickTexture() {
+          const c = document.createElement('canvas');
+          c.width = 128; c.height = 128;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#a84534';
+          ctx.fillRect(0, 0, 128, 128);
+          ctx.fillStyle = '#d6c7b2';
+          for (let y = 0; y < 128; y += 16) {
+            ctx.fillRect(0, y, 128, 2);
+            const offset = (y / 16) % 2 === 0 ? 0 : 16;
+            for (let x = offset; x < 128; x += 32) {
+              ctx.fillRect(x, y, 2, 16);
+            }
+          }
+          // 二樓木框窗
+          ctx.fillStyle = '#4a2c18';
+          ctx.fillRect(26, 26, 28, 36);
+          ctx.fillRect(74, 26, 28, 36);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(30, 30, 20, 28);
+          ctx.fillRect(78, 30, 20, 28);
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
+        }
+        function createShopSignTexture(title, bgHex, fgHex) {
+          const c = document.createElement('canvas');
+          c.width = 256; c.height = 64;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = bgHex;
+          ctx.fillRect(0, 0, 256, 64);
+          ctx.strokeStyle = fgHex;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(4, 4, 248, 56);
+          ctx.fillStyle = fgHex;
+          ctx.font = 'bold 28px "Microsoft JhengHei", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(title, 128, 33);
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          return tex;
+        }
+
+        const brickMat = new THREE.MeshStandardMaterial({ map: createRedBrickTexture(), roughness: 0.85, flatShading: true });
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0xdfd3c3, roughness: 0.88, flatShading: true });
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x9e3f2d, roughness: 0.86, flatShading: true });
+        const roofTileMat = new THREE.MeshStandardMaterial({ color: 0x573b2c, roughness: 0.9, flatShading: true });
+        const arcadeFloorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.92 });
+
+        const shops = [
+          { x: -50.2, z: -37.2, faceZ: 1, name: '林異香齋餅店', bg: '#7c2d12', fg: '#fde68a' },
+          { x: -46.8, z: -37.2, faceZ: 1, name: '梧棲老藥房', bg: '#14532d', fg: '#fef08a' },
+          { x: -43.4, z: -37.2, faceZ: 1, name: '朝元老商號', bg: '#7f1d1d', fg: '#fef3c7' },
+          { x: -50.2, z: -30.8, faceZ: -1, name: '海口木屐行', bg: '#451a03', fg: '#fed7aa' },
+          { x: -46.8, z: -30.8, faceZ: -1, name: '百年雜貨鋪', bg: '#1e3a8a', fg: '#fef9c3' },
+          { x: -43.4, z: -30.8, faceZ: -1, name: '老街茶米行', bg: '#3f6212', fg: '#fef08a' }
+        ];
+
+        for (const s of shops) {
+          const sy = getTerrainHeight(s.x, s.z);
+          const g = new THREE.Group();
+          g.position.set(s.x, sy, s.z);
+
+          // 街屋主體（紅磚二層）
+          const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 2.5, 2.2), brickMat);
+          body.position.set(0, 1.25, 0);
+          g.add(body);
+
+          // 屋頂斜瓦
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.3, 2.4), roofTileMat);
+          roof.position.set(0, 2.6, 0);
+          g.add(roof);
+
+          // 巴洛克牌樓（山牆）立面：階梯＋圓弧山頭
+          const gableBase = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.72, 0.22), stoneMat);
+          gableBase.position.set(0, 2.95, s.faceZ * 1.02);
+          const gableCrest = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.24, 12, 1, false, 0, Math.PI), stoneMat);
+          gableCrest.rotation.z = Math.PI / 2;
+          gableCrest.rotation.y = Math.PI / 2;
+          gableCrest.position.set(0, 3.3, s.faceZ * 1.02);
+          g.add(gableBase, gableCrest);
+
+          // 一樓紅磚拱圈騎樓（3 根磚柱＋上樑＋騎樓走廊地坪）
+          const arcFloor = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.08, 0.95), arcadeFloorMat);
+          arcFloor.position.set(0, 0.04, s.faceZ * 1.52);
+          const arcRoof = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.22, 0.98), pillarMat);
+          arcRoof.position.set(0, 1.22, s.faceZ * 1.52);
+          g.add(arcFloor, arcRoof);
+          for (const px of [-1.15, 0, 1.15]) {
+            const p = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.18, 0.22), pillarMat);
+            p.position.set(px, 0.6, s.faceZ * 1.88);
+            g.add(p);
+          }
+
+          // 傳統老店招牌
+          const signMat = new THREE.MeshStandardMaterial({
+            map: createShopSignTexture(s.name, s.bg, s.fg),
+            roughness: 0.6
+          });
+          const sign = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.45, 0.08), signMat);
+          sign.position.set(0, 1.55, s.faceZ * 1.98);
+          g.add(sign);
+
+          scene.add(g);
+          buildingColliders.push({ x: s.x, z: s.z + s.faceZ * 0.2, hx: 1.42, hz: 1.35, yaw: 0 });
+        }
+
+        // 梧棲文化出張所（日式木造宿舍與黑瓦屋頂）
+        const cx = -40.2, cz = -36.8;
+        const cy2 = getTerrainHeight(cx, cz);
+        const jpGroup = new THREE.Group();
+        jpGroup.position.set(cx, cy2, cz);
+        const jpWood = new THREE.MeshStandardMaterial({ color: 0x7c5338, roughness: 0.88, flatShading: true });
+        const jpRoofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85, flatShading: true });
+        const jpBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.55, 2.4), jpWood);
+        jpBody.position.set(0, 0.78, 0);
+        const jpRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.1, 4), jpRoofMat);
+        jpRoof.rotation.y = Math.PI / 4;
+        jpRoof.position.set(0, 2.05, 0);
+        const jpSignMat = new THREE.MeshStandardMaterial({
+          map: createShopSignTexture('梧棲文化出張所', '#1e293b', '#fef3c7'),
+          roughness: 0.6
+        });
+        const jpSign = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.44, 0.08), jpSignMat);
+        jpSign.position.set(0, 1.35, 1.26);
+        jpGroup.add(jpBody, jpRoof, jpSign);
+        scene.add(jpGroup);
+        buildingColliders.push({ x: cx, z: cz, hx: 1.65, hz: 1.25, yaw: 0 });
+      })();
 
       // C. 臺中港海線行動圖書車（議題相關節日：世界閱讀日）
       const py = getTerrainHeight(-102, -48);
@@ -2400,53 +2630,65 @@
     });
 
     // =========================================================================
-    // 5.5 第 4 步：資料驅動居民（10 位）＋ 對話框 ＋ 探險筆記
+    // 5.5 第 4 步：資料驅動居民（18 位：3-2 梧棲老街主軸 + 4-3 現代節日）＋ 對話框 ＋ 探險筆記
     // =========================================================================
     const CONTENT_DATA = {
       zones: [
-        { id: 'port', name: '臺中港海線（議題相關節日）' },
-        { id: 'culture', name: '梧棲老街（外來文化節日）' },
-        { id: 'civic', name: '中正國小・區公所（國家重要節日）' },
-        { id: 'jobs', name: '浩天宮・學區（各行各業節日）' },
-        { id: 'life', name: '大肚台地坡腳（人生不同階段節日）' }
+        { id: 'oldstreet32', name: '【主軸】3-2 梧棲老街（形成・騎樓牌樓・老店活化）' },
+        { id: 'port', name: '4-3 臺中港海線（議題相關節日）' },
+        { id: 'culture', name: '4-3 梧棲老街（外來文化節日）' },
+        { id: 'civic', name: '4-3 中正國小・區公所（國家重要節日）' },
+        { id: 'jobs', name: '4-3 浩天宮・學區（各行各業節日）' },
+        { id: 'life', name: '4-3 大肚台地坡腳（人生不同階段節日）' }
       ],
       residents: [
-        { id: 'r1', stage: 1, name: '淨灘志工阿海', zoneId: 'port', place: '臺中港海線風車旁', x: -113, z: -38, color: '#2b8cbe', dialogue: '嗨！我是來臺中港海邊淨灘的志工阿海。每年的4月22日是「世界地球日」，大家會用淨灘、騎自行車代步愛護地球；10月15日「世界洗手日」也提醒大家肥皂勤洗手喔！', noteClue: '4/22 世界地球日（淨灘/單車）、10/15 世界洗手日', askQ: '提問：4月22日舉辦淨灘與單車愛護地球的是什麼日？', askAnswers: ['世界地球日', '地球日'] },
-        { id: 'r2', stage: 1, name: '港區圖書車小書', zoneId: 'port', place: '三井 OUTLET 港區廣場', x: -102, z: -48, color: '#3caea3', dialogue: '歡迎來到港區行動圖書車！4月23日是「世界閱讀日」，各地會舉辦繪本故事導讀、舊書交換與重視書本版權的遊行喔！', noteClue: '4/23 世界閱讀日：繪本導讀、舊書交換推廣閱讀', askQ: '提問：4月23日舉辦繪本導讀與舊書交換的是什麼日？', askAnswers: ['世界閱讀日', '閱讀日'] },
-        { id: 'r3', stage: 2, name: '新住民阿南姊', zoneId: 'culture', place: '梧棲老街街口', x: -49, z: -31, color: '#ed553b', dialogue: '你好！4月中旬是泰國、寮國、緬甸等東南亞國家的「潑水節」（又稱宋干節）。大家相互潑水不是吵架，而是象徵洗去過去的不順、獻上新年的祝福喔！', noteClue: '4月中旬 潑水節（宋干節）：東南亞新年相互潑水祝福', askQ: '提問：泰國等東南亞國家相互潑水祈福的是什麼節日？', askAnswers: ['潑水節', '宋干節'] },
-        { id: 'r4', stage: 2, name: '文化出張所小琳', zoneId: 'culture', place: '梧棲文化出張所', x: -43, z: -37, color: '#f28f3b', dialogue: '每年12月25日的「耶誕節」和12月18日的「移民節（國際移民日）」，都是與外來文化相關的節日。參加社區活動能讓我們欣賞並尊重多元文化！', noteClue: '12/25 耶誕節、12/18 移民節：認識並尊重多元文化', askQ: '提問：12月25日慶祝耶穌誕生的外來文化節日是哪一天？', askAnswers: ['耶誕節', '聖誕節'] },
-        { id: 'r5', stage: 3, name: '升旗隊長小正', zoneId: 'civic', place: '梧棲中正國小操場', x: 3, z: 3, color: '#d9383a', dialogue: '歡迎來中正國小！1月1日是「開國紀念日」，慶祝中華民國誕生，大家一大早會到升旗廣場參加莊嚴的升旗典禮喔！', noteClue: '1/1 開國紀念日：元旦升旗典禮，紀念國家開始', askQ: '提問：1月1日慶祝中華民國開始、早起升旗的是什麼日？', askAnswers: ['開國紀念日', '元旦'] },
-        { id: 'r6', stage: 3, name: '區公所陳科員', zoneId: 'civic', place: '梧棲區公所前廣場', x: -35, z: -23, color: '#4f6d9a', dialogue: '每年10月10日是「國慶日」，電視和廣場會有表演、遊行和漂亮的煙火，加上「和平紀念日」，讓我們了解國家歷史與重要事件並珍惜安定生活。', noteClue: '10/10 國慶日（與和平紀念日）：了解國家歷史與重要事件', askQ: '提問：10月10日有遊行與煙火慶祝的國家重要節日是？', askAnswers: ['國慶日', '雙十節'] },
-        { id: 'r7', stage: 4, name: '童綜合林護理師', zoneId: 'jobs', place: '童綜合醫院旁', x: 18, z: 16, color: '#5ab1bb', dialogue: '我們每天都努力守護大家的健康！現代社會有5月1日「勞動節」和6月15日「警察節」，用來感謝各行各業辛勞付出與維持治安的工作者。', noteClue: '5/1 勞動節、6/15 警察節：感謝各行各業的付出與治安維護', askQ: '提問：6月15日感謝警察不辭辛勞維持治安的是什麼節？', askAnswers: ['警察節'] },
-        { id: 'r8', stage: 4, name: '大德國小張老師', zoneId: 'jobs', place: '大庄浩天宮與學區', x: 6, z: 27, color: '#6a994e', dialogue: '9月28日是「教師節」，為了紀念至聖先師孔子並慰勞老師而訂定；另外2月21日「國際母語日」也鼓勵大家多講閩南語、客語或原住民族語喔！', noteClue: '9/28 教師節（紀念孔子）、2/21 國際母語日（保護本土語言）', askQ: '提問：9月28日紀念至聖先師孔子並感謝老師的是什麼節？', askAnswers: ['教師節'] },
-        { id: 'r9', stage: 5, name: '中港高中阿青', zoneId: 'life', place: '往東綠地與學區', x: 68, z: -12, color: '#8ac926', dialogue: '臺灣4月4日「兒童節」提醒我們自己的重要性；各國兒童節也不同，捷克是6月1日、新加坡是10月第一個星期五！另外3月29日「青年節」期許青年成為國家棟梁！', noteClue: '4/4 臺灣兒童節（捷克6/1、新加坡10月首週五）、3/29 青年節', askQ: '提問：課本介紹捷克的兒童節是在幾月幾日？', askAnswers: ['6月1日', '6/1', '六月一日'] },
-        { id: 'r10', stage: 5, name: '山坡奉茶阿嬤', zoneId: 'life', place: '東側大肚台地坡腳', x: 96, z: 14, color: '#bc6c25', dialogue: '5月第二個星期日是「母親節」，學校常有奉茶活動；8月8日取諧音訂為「父親節」，這兩個節日提醒我們對爸爸媽媽表達敬愛喔！', noteClue: '母親節（5月第二個星期日）、8/8 父親節：感謝父母養育之恩', askQ: '提問：取「爸爸」諧音訂在8月8日的是哪一個節日？', askAnswers: ['父親節'] },
-        { id: 'r11', stage: 3, name: '春聯阿公', zoneId: 'civic', place: '中正國小跨年春節街', x: -7, z: 6, color: '#e11d48', dialogue: '國曆12月31日晚上大家會在街道跨年倒數，迎接1月1日開國紀念日；而農曆除夕要全家圍爐吃團圓飯、守歲，正月初一春節要貼春聯、穿新衣、拜年與領壓歲錢喔！', noteClue: '跨年（國曆12/31）vs. 除夕與春節（農曆正月初一：圍爐守歲、貼春聯、拜年）', askQ: '提問：農曆正月初一要貼春聯、拜年的是什麼傳統節慶？', askAnswers: ['春節', '過年', '農曆新年'] },
-        { id: 'r12', stage: 2, name: '提燈小妹', zoneId: 'culture', place: '梧棲老街元宵燈區', x: -52, z: -38, color: '#f59e0b', dialogue: '農曆正月十五是「元宵節」，又稱上元節，是一年中第一個月圓的夜晚！大家會提花燈、猜燈謎、吃象徵團圓的湯圓或元宵喔！', noteClue: '元宵節（農曆正月十五）：賞花燈、猜燈謎、吃湯圓', askQ: '提問：農曆正月十五提花燈、猜燈謎、吃湯圓的是什麼節？', askAnswers: ['元宵節', '上元節'] },
-        { id: 'r13', stage: 4, name: '端午阿香姨', zoneId: 'jobs', place: '浩天宮與梧棲大排旁', x: 12, z: 32, color: '#059669', dialogue: '農曆五月五日「端午節」天氣漸熱、蚊蟲變多，人們會划龍舟、吃粽子，並在門口掛艾草和菖蒲、讓孩子戴香包來驅邪避疫喔！', noteClue: '端午節（農曆五月五日）：划龍舟、吃粽子、掛艾草菖蒲、戴香包', askQ: '提問：農曆五月五日划龍舟、吃粽子、掛艾草的是什麼節？', askAnswers: ['端午節'] },
-        { id: 'r14', stage: 5, name: '中秋賞月伯', zoneId: 'life', place: '大肚台地坡腳賞月坪', x: 88, z: 8, color: '#d97706', dialogue: '傳統節慶中，國曆4月4日或5日左右的「清明節」會掃墓祭祖、吃潤餅緬懷先人；農曆八月十五「中秋節」則是一家人賞月、吃月餅和柚子團圓的日子！', noteClue: '清明節（國曆4月掃墓祭祖）；中秋節（農曆八月十五賞月、吃月餅柚子）', askQ: '提問：依國曆在4月掃墓祭祖、緬懷先人的是什麼節日？', askAnswers: ['清明節'] }
+        { id: 'r15', tag: '3-2 老街', stage: 1, name: '老街導覽員阿棲', zoneId: 'oldstreet32', place: '梧棲老街入口', x: -51.5, z: -34.0, color: '#c2410c', dialogue: '歡迎來到「梧棲老街」！以前這裡緊鄰梧棲港（竹筏港），因為港口貿易與交通方便，商船往來熱絡，才慢慢發展成海線最繁榮的老街喔！', noteClue: '形成原因：緊鄰梧棲港，因港口貿易與交通方便而興起', askQ: '提問：梧棲老街早期是因為什麼交通地點方便而興起？（4字內）', askAnswers: ['港口', '梧棲港', '港口貿易', '海港'] },
+        { id: 'r16', tag: '3-2 老街', stage: 1, name: '老街建築師阿磚', zoneId: 'oldstreet32', place: '紅磚拱圈騎樓街屋前', x: -48.0, z: -34.2, color: '#b45309', dialogue: '抬頭看看老街的紅磚街屋！一樓相連的「騎樓」能幫行人遮陽避雨，屋頂上方還有雕花裝飾的「牌樓（山牆）」，是老街最經典的建築特色喔！', noteClue: '建築特色：一樓相連「騎樓」遮陽避雨、屋頂上方「牌樓（山牆）」雕花裝飾', askQ: '提問：老街一樓相連、能幫行人遮陽避雨的空間叫什麼？（3字內）', askAnswers: ['騎樓', '亭仔腳'] },
+        { id: 'r17', tag: '3-2 老街', stage: 1, name: '餅店林師傅', zoneId: 'oldstreet32', place: '梧棲老街百年老店', x: -44.8, z: -33.8, color: '#9a3412', dialogue: '老街上有百年餅店、中藥房、木屐行等「傳統行業」。後來大馬路開闢、現代商店興起，老店一度沒落，現在靠轉型特色伴手禮重新吸引大家！', noteClue: '老店變遷：傳統行業受現代商店衝擊，靠轉型特色伴手禮重生', askQ: '提問：老街上的百年餅店、中藥房屬於哪種產業？（4字內）', askAnswers: ['傳統行業', '傳統產業', '老店'] },
+        { id: 'r18', tag: '3-2 老街', stage: 1, name: '文化志工小張', zoneId: 'oldstreet32', place: '梧棲文化出張所前', x: -41.2, z: -34.8, color: '#d97706', dialogue: '為了不讓家鄉記憶消失，居民和政府合作進行「保存與活化」！把舊警察宿舍群修復改造成「梧棲文化出張所」，讓古蹟變成大家能參觀體驗的好地方！', noteClue: '保存與活化：將舊警察宿舍修復再利用為「梧棲文化出張所」', askQ: '提問：把老建築修復並賦予新用途的做法叫什麼？（5字內）', askAnswers: ['保存與活化', '活化', '保存活化', '古蹟活化'] },
+        { id: 'r1', tag: '4-3 節日', stage: 2, name: '淨灘志工阿海', zoneId: 'port', place: '臺中港海線風車旁', x: -113, z: -38, color: '#2b8cbe', dialogue: '嗨！我是來臺中港海邊淨灘的志工阿海。每年的4月22日是「世界地球日」，大家會用淨灘、騎自行車代步愛護地球；10月15日「世界洗手日」也提醒大家肥皂勤洗手喔！', noteClue: '4/22 世界地球日（淨灘/單車）、10/15 世界洗手日', askQ: '提問：4月22日舉辦淨灘與單車愛護地球的是什麼日？', askAnswers: ['世界地球日', '地球日'] },
+        { id: 'r2', tag: '4-3 節日', stage: 2, name: '港區圖書車小書', zoneId: 'port', place: '三井 OUTLET 港區廣場', x: -102, z: -48, color: '#3caea3', dialogue: '歡迎來到港區行動圖書車！4月23日是「世界閱讀日」，各地會舉辦繪本故事導讀、舊書交換與重視書本版權的遊行喔！', noteClue: '4/23 世界閱讀日：繪本導讀、舊書交換推廣閱讀', askQ: '提問：4月23日舉辦繪本導讀與舊書交換的是什麼日？', askAnswers: ['世界閱讀日', '閱讀日'] },
+        { id: 'r3', tag: '4-3 節日', stage: 3, name: '新住民阿南姊', zoneId: 'culture', place: '梧棲老街街口', x: -49, z: -31, color: '#ed553b', dialogue: '你好！4月中旬是泰國、寮國、緬甸等東南亞國家的「潑水節」（又稱宋干節）。大家相互潑水不是吵架，而是象徵洗去過去的不順、獻上新年的祝福喔！', noteClue: '4月中旬 潑水節（宋干節）：東南亞新年相互潑水祝福', askQ: '提問：泰國等東南亞國家相互潑水祈福的是什麼節日？', askAnswers: ['潑水節', '宋干節'] },
+        { id: 'r4', tag: '4-3 節日', stage: 3, name: '文化出張所小琳', zoneId: 'culture', place: '梧棲文化出張所旁', x: -43, z: -37, color: '#f28f3b', dialogue: '每年12月25日的「耶誕節」和12月18日的「移民節（國際移民日）」，都是與外來文化相關的節日。參加社區活動能讓我們欣賞並尊重多元文化！', noteClue: '12/25 耶誕節、12/18 移民節：認識並尊重多元文化', askQ: '提問：12月25日慶祝耶穌誕生的外來文化節日是哪一天？', askAnswers: ['耶誕節', '聖誕節'] },
+        { id: 'r5', tag: '4-3 節日', stage: 4, name: '升旗隊長小正', zoneId: 'civic', place: '梧棲中正國小操場', x: 3, z: 3, color: '#d9383a', dialogue: '歡迎來中正國小！1月1日是「開國紀念日」，慶祝中華民國誕生，大家一大早會到升旗廣場參加莊嚴的升旗典禮喔！', noteClue: '1/1 開國紀念日：元旦升旗典禮，紀念國家開始', askQ: '提問：1月1日慶祝中華民國開始、早起升旗的是什麼日？', askAnswers: ['開國紀念日', '元旦'] },
+        { id: 'r6', tag: '4-3 節日', stage: 4, name: '區公所陳科員', zoneId: 'civic', place: '梧棲區公所前廣場', x: -35, z: -23, color: '#4f6d9a', dialogue: '每年10月10日是「國慶日」，電視和廣場會有表演、遊行和漂亮的煙火，加上「和平紀念日」，讓我們了解國家歷史與重要事件並珍惜安定生活。', noteClue: '10/10 國慶日（與和平紀念日）：了解國家歷史與重要事件', askQ: '提問：10月10日有遊行與煙火慶祝的國家重要節日是？', askAnswers: ['國慶日', '雙十節'] },
+        { id: 'r7', tag: '4-3 節日', stage: 5, name: '童綜合林護理師', zoneId: 'jobs', place: '童綜合醫院旁', x: 18, z: 16, color: '#5ab1bb', dialogue: '我們每天都努力守護大家的健康！現代社會有5月1日「勞動節」和6月15日「警察節」，用來感謝各行各業辛勞付出與維持治安的工作者。', noteClue: '5/1 勞動節、6/15 警察節：感謝各行各業的付出與治安維護', askQ: '提問：6月15日感謝警察不辭辛勞維持治安的是什麼節？', askAnswers: ['警察節'] },
+        { id: 'r8', tag: '4-3 節日', stage: 5, name: '大德國小張老師', zoneId: 'jobs', place: '大庄浩天宮與學區', x: 6, z: 27, color: '#6a994e', dialogue: '9月28日是「教師節」，為了紀念至聖先師孔子並慰勞老師而訂定；另外2月21日「國際母語日」也鼓勵大家多講閩南語、客語或原住民族語喔！', noteClue: '9/28 教師節（紀念孔子）、2/21 國際母語日（保護本土語言）', askQ: '提問：9月28日紀念至聖先師孔子並感謝老師的是什麼節？', askAnswers: ['教師節'] },
+        { id: 'r9', tag: '4-3 節日', stage: 6, name: '中港高中阿青', zoneId: 'life', place: '往東綠地與學區', x: 68, z: -12, color: '#8ac926', dialogue: '臺灣4月4日「兒童節」提醒我們自己的重要性；各國兒童節也不同，捷克是6月1日、新加坡是10月第一個星期五！另外3月29日「青年節」期許青年成為國家棟梁！', noteClue: '4/4 臺灣兒童節（捷克6/1、新加坡10月首週五）、3/29 青年節', askQ: '提問：課本介紹捷克的兒童節是在幾月幾日？', askAnswers: ['6月1日', '6/1', '六月一日'] },
+        { id: 'r10', tag: '4-3 節日', stage: 6, name: '山坡奉茶阿嬤', zoneId: 'life', place: '東側大肚台地坡腳', x: 96, z: 14, color: '#bc6c25', dialogue: '5月第二個星期日是「母親節」，學校常有奉茶活動；8月8日取諧音訂為「父親節」，這兩個節日提醒我們對爸爸媽媽表達敬愛喔！', noteClue: '母親節（5月第二個星期日）、8/8 父親節：感謝父母養育之恩', askQ: '提問：取「爸爸」諧音訂在8月8日的是哪一個節日？', askAnswers: ['父親節'] },
+        { id: 'r11', tag: '4-3 節日', stage: 4, name: '春聯阿公', zoneId: 'civic', place: '中正國小跨年春節街', x: -7, z: 6, color: '#e11d48', dialogue: '國曆12月31日晚上大家會在街道跨年倒數，迎接1月1日開國紀念日；而農曆除夕要全家圍爐吃團圓飯、守歲，正月初一春節要貼春聯、穿新衣、拜年與領壓歲錢喔！', noteClue: '跨年（國曆12/31）vs. 除夕與春節（農曆正月初一：圍爐守歲、貼春聯、拜年）', askQ: '提問：農曆正月初一要貼春聯、拜年的是什麼傳統節慶？', askAnswers: ['春節', '過年', '農曆新年'] },
+        { id: 'r12', tag: '4-3 節日', stage: 3, name: '提燈小妹', zoneId: 'culture', place: '梧棲老街元宵燈區', x: -52, z: -38, color: '#f59e0b', dialogue: '農曆正月十五是「元宵節」，又稱上元節，是一年中第一個月圓的夜晚！大家會提花燈、猜燈謎、吃象徵團圓的湯圓或元宵喔！', noteClue: '元宵節（農曆正月十五）：賞花燈、猜燈謎、吃湯圓', askQ: '提問：農曆正月十五提花燈、猜燈謎、吃湯圓的是什麼節？', askAnswers: ['元宵節', '上元節'] },
+        { id: 'r13', tag: '4-3 節日', stage: 5, name: '端午阿香姨', zoneId: 'jobs', place: '浩天宮與梧棲大排旁', x: 12, z: 32, color: '#059669', dialogue: '農曆五月五日「端午節」天氣漸熱、蚊蟲變多，人們會划龍舟、吃粽子，並在門口掛艾草和菖蒲、讓孩子戴香包來驅邪避疫喔！', noteClue: '端午節（農曆五月五日）：划龍舟、吃粽子、掛艾草菖蒲、戴香包', askQ: '提問：農曆五月五日划龍舟、吃粽子、掛艾草的是什麼節？', askAnswers: ['端午節'] },
+        { id: 'r14', tag: '4-3 節日', stage: 6, name: '中秋賞月伯', zoneId: 'life', place: '大肚台地坡腳賞月坪', x: 88, z: 8, color: '#d97706', dialogue: '傳統節慶中，國曆4月4日或5日左右的「清明節」會掃墓祭祖、吃潤餅緬懷先人；農曆八月十五「中秋節」則是一家人賞月、吃月餅和柚子團圓的日子！', noteClue: '清明節（國曆4月掃墓祭祖）；中秋節（農曆八月十五賞月、吃月餅柚子）', askQ: '提問：依國曆在4月掃墓祭祖、緬懷先人的是什麼節日？', askAnswers: ['清明節'] }
       ],
       notes: [
-        { id: 'q1', question: '每年 4 月 22 日舉辦淨灘、騎自行車代步來響應環境保護的節日是？', options: ['世界閱讀日', '世界地球日', '世界洗手日'], answer: '世界地球日' },
-        { id: 'q2', question: '源自東南亞，透過相互潑水象徵洗去厄運、獻上新年祝福的節日是？', options: ['耶誕節', '潑水節', '移民節'], answer: '潑水節' },
-        { id: 'q3', question: '慶祝中華民國建立、元旦早晨常在廣場參加升旗典禮的是哪一個國家節日？', options: ['開國紀念日', '國慶日', '勞動節'], answer: '開國紀念日' },
-        { id: 'q4', question: '為了紀念至聖先師孔子，並感謝老師平日細心教導，我國將 9 月 28 日訂為？', options: ['警察節', '青年節', '教師節'], answer: '教師節' },
-        { id: 'q5', question: '每年 5 月第二個星期日，學校常舉辦奉茶活動來感謝媽媽辛勞的節日是？', options: ['母親節', '父親節', '兒童節'], answer: '母親節' },
-        { id: 'q6', question: '依農曆計算的傳統節慶中，有「除夕圍爐守歲、正月初一貼春聯與拜年」習俗的是？', options: ['春節', '端午節', '中秋節'], answer: '春節' },
-        { id: 'q7', question: '「跨年與開國紀念日（1月1日）」依照國曆計算，而「春節、元宵、端午、中秋」則是依照哪一種曆法計算？', options: ['農曆', '國曆', '星期制'], answer: '農曆' }
+        { id: 'q0a', tag: '3-2 老街', question: '【3-2 老街】家鄉老街早期能形成熱鬧街市，最常見的關鍵條件是靠近什麼地方？', options: ['港口、渡口或交通要道', '高山山頂', '無人荒島'], answer: '港口、渡口或交通要道' },
+        { id: 'q0b', tag: '3-2 老街', question: '【3-2 老街】老街建築一樓相連、可以幫行人遮陽避雨並方便逛街的空間稱為什麼？', options: ['騎樓（亭仔腳）', '牌樓（山牆）', '地下室'], answer: '騎樓（亭仔腳）' },
+        { id: 'q0c', tag: '3-2 老街', question: '【3-2 老街】將梧棲舊警察宿舍群修復再利用為「梧棲文化出張所」，這是哪一種保護老街的做法？', options: ['保存與活化', '全部拆除改建', '棄置不管'], answer: '保存與活化' },
+        { id: 'q1', tag: '4-3 節日', question: '每年 4 月 22 日舉辦淨灘、騎自行車代步來響應環境保護的節日是？', options: ['世界閱讀日', '世界地球日', '世界洗手日'], answer: '世界地球日' },
+        { id: 'q2', tag: '4-3 節日', question: '源自東南亞，透過相互潑水象徵洗去厄運、獻上新年祝福的節日是？', options: ['耶誕節', '潑水節', '移民節'], answer: '潑水節' },
+        { id: 'q3', tag: '4-3 節日', question: '慶祝中華民國建立、元旦早晨常在廣場參加升旗典禮的是哪一個國家節日？', options: ['開國紀念日', '國慶日', '勞動節'], answer: '開國紀念日' },
+        { id: 'q4', tag: '4-3 節日', question: '為了紀念至聖先師孔子，並感謝老師平日細心教導，我國將 9 月 28 日訂為？', options: ['警察節', '青年節', '教師節'], answer: '教師節' },
+        { id: 'q5', tag: '4-3 節日', question: '每年 5 月第二個星期日，學校常舉辦奉茶活動來感謝媽媽辛勞的節日是？', options: ['母親節', '父親節', '兒童節'], answer: '母親節' },
+        { id: 'q6', tag: '4-3 節日', question: '依農曆計算的傳統節慶中，有「除夕圍爐守歲、正月初一貼春聯與拜年」習俗的是？', options: ['春節', '端午節', '中秋節'], answer: '春節' },
+        { id: 'q7', tag: '4-3 節日', question: '「跨年與開國紀念日（1月1日）」依照國曆計算，而「春節、元宵、端午、中秋」則是依照哪一種曆法計算？', options: ['農曆', '國曆', '星期制'], answer: '農曆' }
       ],
       quiz: [
-        { id: 't1', question: '我國將 8 月 8 日訂定為哪一個節日，主要是取「爸爸」的諧音，提醒我們感謝父親的辛勞？', options: ['兒童節', '青年節', '父親節', '勞動節'], answer: '父親節' },
-        { id: 't2', question: '下列哪一個節日屬於「各行各業的節日」，用來感謝維護社會治安、不辭辛勞執勤的人員？', options: ['警察節（6月15日）', '兒童節（4月4日）', '耶誕節（12月25日）', '世界閱讀日（4月23日）'], answer: '警察節（6月15日）' },
-        { id: 't3', question: '西元 1912 年 1 月 1 日孫中山就任中華民國臨時大總統，我國將這一天訂為哪一個國家重要節日？', options: ['國慶日', '開國紀念日', '和平紀念日', '教師節'], answer: '開國紀念日' },
-        { id: 't4', question: '在泰國、寮國、緬甸等國家的「潑水節」期間，人們相互潑水代表什麼意義？', options: ['彼此在吵架', '浪費水資源的比賽', '洗去過去一年的不順，給予新年祝福', '夏天的游泳比賽'], answer: '洗去過去一年的不順，給予新年祝福' },
-        { id: 't5', question: '面對「耶誕節」這類與外來文化相關的節日，下列哪一種態度最值得鼓勵？', options: ['非教徒絕對不能參加社區活動', '認識節日意義，並欣賞與尊重多元文化', '把所有傳統節日都廢除', '只有出國才能慶祝'], answer: '認識節日意義，並欣賞與尊重多元文化' },
-        { id: 't6', question: '「世界地球日（4月22日）」與「世界閱讀日（4月23日）」屬於哪一種類型的現代節日？', options: ['人生不同階段的節日', '各行各業的節日', '國家重要的節日', '與議題相關的節日'], answer: '與議題相關的節日' },
-        { id: 't7', question: '在臺灣，為了保護國語以外的閩南語、客語與原住民族語不消失，我們常響應聯合國訂定的哪一個節日？', options: ['國際母語日（2月21日）', '國際移民日（12月18日）', '世界洗手日（10月15日）', '青年節（3月29日）'], answer: '國際母語日（2月21日）' },
-        { id: 't8', question: '我國政府曾推動「肥皂勤洗手、擦乾後再走」的口號，這是為了響應 10 月 15 日的哪一個節日？', options: ['世界地球日', '世界洗手日', '勞動節', '教師節'], answer: '世界洗手日' },
-        { id: 't9', question: '比較「跨年／開國紀念日」與「春節」，下列哪一項說明是正確的？', options: ['兩者都在國曆1月1日慶祝', '跨年與開國紀念日依國曆計算，春節依農曆正月初一計算', '春節一定要到廣場升旗', '跨年和除夕一定是同一天'], answer: '跨年與開國紀念日依國曆計算，春節依農曆正月初一計算' },
-        { id: 't10', question: '下列哪一個傳統節慶是依照「國曆（節氣）」計算，大約在 4 月 4 日或 5 日左右掃墓祭祖、緬懷先人？', options: ['元宵節', '端午節', '清明節', '中秋節'], answer: '清明節' },
-        { id: 't11', question: '家門口掛上艾草和菖蒲、孩子佩戴香包，並有划龍舟與吃粽子活動，這是哪一個傳統節慶的習俗？', options: ['春節', '元宵節', '端午節', '中秋節'], answer: '端午節' }
+        { id: 't0a', tag: '3-2 老街', question: '【3-2 老街】家鄉老街（如梧棲老街）早期會逐漸形成與繁榮，最主要的原因是什麼？', options: ['靠近港口或交通要道，商旅交易方便', '因為蓋在高山上風景好', '大家都不想出門購物', '政府規定所有人只能住同一條街'], answer: '靠近港口或交通要道，商旅交易方便' },
+        { id: 't0b', tag: '3-2 老街', question: '【3-2 老街】觀察梧棲老街的傳統街屋，屋頂正面上方常有雕花裝飾、象徵商號門面的建築構造稱為什麼？', options: ['牌樓（山牆）', '地下停車場', '鐵皮水塔', '風力發電機'], answer: '牌樓（山牆）' },
+        { id: 't0c', tag: '3-2 老街', question: '【3-2 老街】老街上許多傳統行業（如餅店、中藥房）後來面臨沒落，主要原因與下列何者有關？', options: ['交通路線改變與現代化商店興起', '所有人都搬去外太空', '老街沒有騎樓可以躲雨', '因為大家不再吃東西'], answer: '交通路線改變與現代化商店興起' },
+        { id: 't0d', tag: '3-2 老街', question: '【3-2 老街】將梧棲舊警察宿舍群修復成「梧棲文化出張所」，讓民眾參觀體驗文化，這是屬於什麼做法？', options: ['古蹟與老街的保存與活化', '完全拆除改蓋高速公路', '禁止任何人進入老街', '把老建築全部塗成黑色'], answer: '古蹟與老街的保存與活化' },
+        { id: 't1', tag: '4-3 節日', question: '我國將 8 月 8 日訂定為哪一個節日，主要是取「爸爸」的諧音，提醒我們感謝父親的辛勞？', options: ['兒童節', '青年節', '父親節', '勞動節'], answer: '父親節' },
+        { id: 't2', tag: '4-3 節日', question: '下列哪一個節日屬於「各行各業的節日」，用來感謝維護社會治安、不辭辛勞執勤的人員？', options: ['警察節（6月15日）', '兒童節（4月4日）', '耶誕節（12月25日）', '世界閱讀日（4月23日）'], answer: '警察節（6月15日）' },
+        { id: 't3', tag: '4-3 節日', question: '西元 1912 年 1 月 1 日孫中山就任中華民國臨時大總統，我國將這一天訂為哪一個國家重要節日？', options: ['國慶日', '開國紀念日', '和平紀念日', '教師節'], answer: '開國紀念日' },
+        { id: 't4', tag: '4-3 節日', question: '在泰國、寮國、緬甸等國家的「潑水節」期間，人們相互潑水代表什麼意義？', options: ['彼此在吵架', '浪費水資源的比賽', '洗去過去一年的不順，給予新年祝福', '夏天的游泳比賽'], answer: '洗去過去一年的不順，給予新年祝福' },
+        { id: 't5', tag: '4-3 節日', question: '面對「耶誕節」這類與外來文化相關的節日，下列哪一種態度最值得鼓勵？', options: ['非教徒絕對不能參加社區活動', '認識節日意義，並欣賞與尊重多元文化', '把所有傳統節日都廢除', '只有出國才能慶祝'], answer: '認識節日意義，並欣賞與尊重多元文化' },
+        { id: 't6', tag: '4-3 節日', question: '「世界地球日（4月22日）」與「世界閱讀日（4月23日）」屬於哪一種類型的現代節日？', options: ['人生不同階段的節日', '各行各業的節日', '國家重要的節日', '與議題相關的節日'], answer: '與議題相關的節日' },
+        { id: 't7', tag: '4-3 節日', question: '在臺灣，為了保護國語以外的閩南語、客語與原住民族語不消失，我們常響應聯合國訂定的哪一個節日？', options: ['國際母語日（2月21日）', '國際移民日（12月18日）', '世界洗手日（10月15日）', '青年節（3月29日）'], answer: '國際母語日（2月21日）' },
+        { id: 't8', tag: '4-3 節日', question: '我國政府曾推動「肥皂勤洗手、擦乾後再走」的口號，這是為了響應 10 月 15 日的哪一個節日？', options: ['世界地球日', '世界洗手日', '勞動節', '教師節'], answer: '世界洗手日' },
+        { id: 't9', tag: '4-3 節日', question: '比較「跨年／開國紀念日」與「春節」，下列哪一項說明是正確的？', options: ['兩者都在國曆1月1日慶祝', '跨年與開國紀念日依國曆計算，春節依農曆正月初一計算', '春節一定要到廣場升旗', '跨年和除夕一定是同一天'], answer: '跨年與開國紀念日依國曆計算，春節依農曆正月初一計算' },
+        { id: 't10', tag: '4-3 節日', question: '下列哪一個傳統節慶是依照「國曆（節氣）」計算，大約在 4 月 4 日或 5 日左右掃墓祭祖、緬懷先人？', options: ['元宵節', '端午節', '清明節', '中秋節'], answer: '清明節' },
+        { id: 't11', tag: '4-3 節日', question: '家門口掛上艾草和菖蒲、孩子佩戴香包，並有划龍舟與吃粽子活動，這是哪一個傳統節慶的習俗？', options: ['春節', '元宵節', '端午節', '中秋節'], answer: '端午節' }
       ]
     };
 
@@ -2455,11 +2697,12 @@
     let unlockedStage = 1;
     const STAGE_NAMES = [
       '',
-      '第 1 關：臺中港海線（議題節日）',
-      '第 2 關：梧棲老街（外來文化）',
-      '第 3 關：中正國小・區公所（國家節日）',
-      '第 4 關：浩天宮・學區（各行各業）',
-      '第 5 關：大肚台地坡腳（人生階段）'
+      '第 1 關：3-2 梧棲老街主軸',
+      '第 2 關：4-3 臺中港海線（議題節日）',
+      '第 3 關：4-3 梧棲老街（外來文化）',
+      '第 4 關：4-3 中正國小・區公所（國家節日）',
+      '第 5 關：4-3 浩天宮・學區（各行各業）',
+      '第 6 關：4-3 大肚台地坡腳（人生階段）'
     ];
     const questBarEl = document.getElementById('quest-bar');
     const quizLaunchBtn = document.getElementById('quiz-launch-btn');
@@ -2480,13 +2723,13 @@
     let nearbyResident = null;
 
     function updateStageAndUnlockUI() {
-      // 計算目前最高解鎖關卡（依序完成 1 -> 5 關）
+      // 計算目前最高解鎖關卡（依序完成 1 -> 6 關，第 1 關為 3-2 梧棲老街主軸）
       let stage = 1;
-      for (let s = 1; s <= 5; s++) {
+      for (let s = 1; s <= 6; s++) {
         const stageRes = CONTENT_DATA.residents.filter((r) => r.stage === s);
         const allTalked = stageRes.every((r) => talkedSet.has(r.id));
         if (allTalked && stage === s) {
-          stage = Math.min(5, s + 1);
+          stage = Math.min(6, s + 1);
         }
       }
       unlockedStage = stage;
@@ -2500,7 +2743,7 @@
 
       const allTalkedDone = talkedSet.size >= UNLOCK_THRESHOLD;
       if (allTalkedDone && actionCardSaved) {
-        questBarEl.textContent = '🎉 5 大關卡與行動卡皆已完成！快去挑戰總測驗吧！';
+        questBarEl.textContent = '🎉 6 大關卡與行動卡皆已完成！快去挑戰總測驗吧！';
         quizLaunchBtn.textContent = '測驗（已解鎖！）';
         quizLaunchBtn.classList.add('unlocked');
       } else if (allTalkedDone && !actionCardSaved) {
@@ -2512,9 +2755,9 @@
           .map((r) => r.name.slice(-2))
           .join('、');
         questBarEl.textContent = `任務 ${STAGE_NAMES[unlockedStage]}（待聊：${pendingNames || '完成'}）`;
-        quizLaunchBtn.textContent = `測驗（關卡 ${unlockedStage}/5）`;
+        quizLaunchBtn.textContent = `測驗（關卡 ${unlockedStage}/6）`;
       }
-      progressBadge.textContent = `關卡 ${unlockedStage}/5｜已聊 ${talkedSet.size}/${CONTENT_DATA.residents.length}`;
+      progressBadge.textContent = `關卡 ${unlockedStage}/6｜已聊 ${talkedSet.size}/${CONTENT_DATA.residents.length}`;
     }
 
     let activeDialogueRes = null;
@@ -2568,7 +2811,7 @@
       isDialogueOpen = true;
       activeDialogueRes = res;
 
-      dialogueName.textContent = res.name;
+      dialogueName.innerHTML = `<span class="tag-badge ${res.tag === '3-2 老街' ? 'tag-32' : 'tag-43'}">${res.tag}</span>${res.name}`;
       dialoguePlace.textContent = res.place;
       dialogueText.textContent = res.dialogue;
       askQEl.textContent = res.askQ;
@@ -2593,7 +2836,149 @@
       talkPromptBtn.style.display = 'none';
     }
 
+    // [edge-tts / Web Speech 雙軌語音朗讀] 優先嘗試離線 audio/*.mp3，失敗時自動切換瀏覽器 zh-TW 語音
+    const speakBtn = document.getElementById('dialogue-speak');
+    let currentAudio = null;
+    let isSpeaking = false;
+
+    function stopDialogueSpeech() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      isSpeaking = false;
+      if (speakBtn) {
+        speakBtn.textContent = '🔊 朗讀對話';
+        speakBtn.classList.remove('speaking');
+      }
+    }
+
+    if (speakBtn) {
+      speakBtn.addEventListener('click', () => {
+        if (isSpeaking) {
+          stopDialogueSpeech();
+          return;
+        }
+        if (!activeDialogueRes) return;
+        const text = activeDialogueRes.dialogue;
+        isSpeaking = true;
+        speakBtn.textContent = '⏹ 停止朗讀';
+        speakBtn.classList.add('speaking');
+
+        const fallbackSpeech = () => {
+          if (!('speechSynthesis' in window)) { stopDialogueSpeech(); return; }
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-TW';
+          u.rate = 0.96;
+          u.onend = stopDialogueSpeech;
+          u.onerror = stopDialogueSpeech;
+          window.speechSynthesis.speak(u);
+        };
+
+        const audio = new Audio(`audio/${activeDialogueRes.id}.mp3`);
+        currentAudio = audio;
+        audio.onended = stopDialogueSpeech;
+        audio.onerror = () => {
+          currentAudio = null;
+          fallbackSpeech();
+        };
+        audio.play().catch(() => {
+          currentAudio = null;
+          fallbackSpeech();
+        });
+      });
+    }
+
+    // [diagram-design] 12 個月節慶時間軸 SVG 互動初始化
+    (function initFestivalTimeline() {
+      const svg = document.getElementById('festival-timeline-svg');
+      const detail = document.getElementById('timeline-detail');
+      if (!svg || !detail) return;
+      const items = [
+        { m: '1月', col: '#2563eb', info: '1月（國曆）：1/1 開國紀念日（元旦升旗），前晚 12/31 為街道跨年倒數。' },
+        { m: '2月', col: '#dc2626', info: '1-2月（農曆＋國曆）：除夕圍爐守歲、正月初一春節、正月十五元宵節；2/21 國際母語日。' },
+        { m: '3月', col: '#16a34a', info: '3月（國曆）：3/29 青年節，期許青年成為國家棟梁。' },
+        { m: '4月', col: '#0ea5e9', info: '4月（國曆＋節氣）：4/4 兒童節、4/4-5 清明節掃墓、4/22 世界地球日、4/23 世界閱讀日、4月東南亞潑水節。' },
+        { m: '5月', col: '#d97706', info: '5月（國曆＋農曆）：5/1 勞動節、5月第2個週日母親節；農曆五月初五端午節（5-6月）。' },
+        { m: '6月', col: '#4f46e5', info: '6月（國曆）：6/15 警察節，感謝警察維護社會治安。' },
+        { m: '8月', col: '#7c3aed', info: '8月（國曆＋農曆）：8/8 父親節（取爸爸諧音）；農曆八月十五中秋節（9月前後）賞月團圓。' },
+        { m: '9月', col: '#059669', info: '9月（國曆）：9/28 教師節，紀念孔子並感謝老師教導。' },
+        { m: '10月', col: '#e11d48', info: '10月（國曆）：10/10 國慶日（煙火與慶祝表演）、10/15 世界洗手日。' },
+        { m: '12月', col: '#f59e0b', info: '12月（國曆）：12/18 國際移民日（移民節）、12/25 耶誕節、12/31 跨年晚會。' }
+      ];
+      const ns = 'http://www.w3.org/2000/svg';
+      items.forEach((it, idx) => {
+        const cx = 48 + idx * 69;
+        const g = document.createElementNS(ns, 'g');
+        g.style.cursor = 'pointer';
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', cx);
+        c.setAttribute('cy', 48);
+        c.setAttribute('r', 14);
+        c.setAttribute('fill', it.col);
+        c.setAttribute('stroke', '#fff');
+        c.setAttribute('stroke-width', '3');
+        const t = document.createElementNS(ns, 'text');
+        t.setAttribute('x', cx);
+        t.setAttribute('y', 82);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('font-size', '13');
+        t.setAttribute('font-weight', '700');
+        t.setAttribute('fill', '#334155');
+        t.textContent = it.m;
+        g.append(c, t);
+        g.addEventListener('click', () => {
+          detail.textContent = it.info;
+          detail.style.borderLeft = `4px solid ${it.col}`;
+        });
+        svg.appendChild(g);
+      });
+    })();
+
+    // [web-effects] 過關／滿分彩帶爆發特效
+    function launchConfettiBurst() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cvs = document.createElement('canvas');
+      cvs.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99;';
+      cvs.width = window.innerWidth;
+      cvs.height = window.innerHeight;
+      document.body.appendChild(cvs);
+      const ctx = cvs.getContext('2d');
+      const cols = ['#f43f5e', '#fbbf24', '#38bdf8', '#34d399', '#a855f7'];
+      const parts = Array.from({ length: 65 }, (_, i) => ({
+        x: cvs.width * 0.5 + (Math.random() - 0.5) * 160,
+        y: cvs.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -6 - Math.random() * 10,
+        sz: 6 + Math.random() * 6,
+        col: cols[i % cols.length],
+        rot: Math.random() * Math.PI
+      }));
+      let frame = 0;
+      function tick() {
+        frame++;
+        ctx.clearRect(0, 0, cvs.width, cvs.height);
+        for (const p of parts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35;
+          p.rot += 0.12;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.6);
+          ctx.restore();
+        }
+        if (frame < 95) requestAnimationFrame(tick);
+        else cvs.remove();
+      }
+      requestAnimationFrame(tick);
+    }
+
     document.getElementById('dialogue-close').addEventListener('click', () => {
+      stopDialogueSpeech();
       isDialogueOpen = false;
       dialogueBox.classList.remove('open');
       topControlsEl.style.display = 'flex';
@@ -2863,10 +3248,11 @@
       for (const z of CONTENT_DATA.zones) {
         const resList = CONTENT_DATA.residents.filter((r) => r.zoneId === z.id);
         const cells = resList.map((r) => {
+          const badge = `<span class="tag-badge ${r.tag === '3-2 老街' ? 'tag-32' : 'tag-43'}">${r.tag}</span>`;
           if (talkedSet.has(r.id)) {
-            return `<div class="clue-unlocked">✔ ${r.name}：${r.noteClue}</div>`;
+            return `<div class="clue-unlocked">✔ ${badge}${r.name}：${r.noteClue}</div>`;
           }
-          return `<div class="clue-locked">？ ${r.name}：？？？</div>`;
+          return `<div class="clue-locked">？ ${badge}${r.name}：？？？</div>`;
         }).join('');
         tableHtml += `<tr><th>${z.name}</th><td>${cells}</td></tr>`;
       }
@@ -2962,9 +3348,9 @@
       const remaining = CONTENT_DATA.residents.filter((r) => !talkedSet.has(r.id));
       const needAction = !actionCardSaved;
       quizCard.innerHTML = `
-        <h2>測驗尚未解鎖（關卡 ${unlockedStage}/5）</h2>
+        <h2>測驗尚未解鎖（關卡 ${unlockedStage}/6）</h2>
         <p style="font-size:15.5px;color:#365670;">
-          需依序完成 <strong>5 大關卡（${CONTENT_DATA.residents.length} 位居民）</strong> 並於「探險筆記與行動卡」完成<strong>小小行動卡</strong>，才能參加 ${CONTENT_DATA.quiz.length} 題總測驗！
+          需依序完成 <strong>6 大關卡（${CONTENT_DATA.residents.length} 位居民）</strong> 並於「探險筆記與行動卡」完成<strong>小小行動卡</strong>，才能參加 ${CONTENT_DATA.quiz.length} 題總測驗！
           ${needAction ? '<br><span style="color:#b45309;font-weight:700;">※ 提醒：尚未完成「小小行動卡」喔！</span>' : ''}
         </p>
         <div class="locked-list" id="locked-list"></div>
@@ -2997,14 +3383,16 @@
       const total = CONTENT_DATA.quiz.length;
       if (examIdx >= total) {
         let msg = '繼續加油，再多逛逛梧棲問問居民就會更熟悉喔！';
-        if (examScore === total) msg = '太厲害了！你是 4-3 現代節日小博士！';
-        else if (examScore >= 6) msg = '表現很棒！對現代的節日已經非常清楚囉！';
+        if (examScore === total) msg = '太厲害了！你是 4-2 / 4-3 節慶小博士！';
+        else if (examScore >= 6) msg = '表現很棒！對傳統與現代節日已經非常清楚囉！';
+        if (examScore >= Math.ceil(total * 0.6)) launchConfettiBurst();
         quizCard.innerHTML = `
           <h2>測驗結算</h2>
           <p style="font-size:26px;font-weight:700;color:#1d5d8f;margin:14px 0;">答對 ${examScore} 題 ／ 共 ${total} 題</p>
           <p style="font-size:17px;color:#244763;margin-bottom:14px;">${msg}</p>
           <div class="exam-actions">
             <button class="exam-primary" id="quiz-retry-btn">再玩一次</button>
+            <button class="exam-primary" id="quiz-game-btn" style="background:#0f766e;">🎮 玩答題跑跳複習</button>
             <button class="exam-secondary" id="quiz-exit-btn">回地形探索</button>
           </div>
         `;
@@ -3013,13 +3401,17 @@
           examScore = 0;
           renderExamQuestion();
         });
+        document.getElementById('quiz-game-btn').addEventListener('click', () => {
+          window.open('quiz-game.html', '_blank');
+        });
         document.getElementById('quiz-exit-btn').addEventListener('click', closeQuizModal);
         return;
       }
 
       const q = CONTENT_DATA.quiz[examIdx];
+      const qBadge = q.tag ? `<span class="tag-badge ${q.tag === '3-2 老街' ? 'tag-32' : 'tag-43'}">${q.tag}</span>` : '';
       quizCard.innerHTML = `
-        <div style="font-size:14px;font-weight:700;color:#526d82;">第 ${examIdx + 1} 題 ／ 共 ${total} 題</div>
+        <div style="font-size:14px;font-weight:700;color:#526d82;">${qBadge}第 ${examIdx + 1} 題 ／ 共 ${total} 題</div>
         <div class="exam-q">${q.question}</div>
         <div class="exam-opts" id="exam-opts"></div>
         <div class="exam-fb" id="exam-fb"></div>
@@ -3075,6 +3467,52 @@
         examScore = 0;
         renderExamQuestion();
       }
+    });
+
+    // 3-2 老街保存與活化行動卡儲存與 PNG 匯出
+    document.getElementById('ac32-save-btn').addEventListener('click', () => {
+      const [featName, featDesc] = document.getElementById('ac32-feature').value.split('|');
+      const studentCode = document.getElementById('ac32-student').value.trim() || '未填代號';
+      const actionText = document.getElementById('ac32-action').value.trim();
+      const statusEl = document.getElementById('ac32-status');
+      if (!actionText) {
+        statusEl.style.color = '#b91c1c';
+        statusEl.textContent = '請先寫下一句「我的老街活化小點子／行動」再儲存喔！';
+        return;
+      }
+      actionCardSaved = true;
+      updateStageAndUnlockUI();
+      statusEl.style.color = '#166534';
+      statusEl.textContent = '✔ 3-2 老街行動卡已儲存並匯出圖卡！';
+
+      const c = document.createElement('canvas');
+      c.width = 760;
+      c.height = 420;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff7ed';
+      ctx.fillRect(0, 0, 760, 420);
+      ctx.strokeStyle = '#ea580c';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(16, 16, 728, 388);
+      ctx.fillStyle = '#9a3412';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('3-2 梧棲老街保存與活化行動卡', 44, 70);
+      ctx.font = '20px sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(`守護老街特色：${featName}`, 44, 130);
+      ctx.fillText(`重點說明：${featDesc}`, 44, 175);
+      ctx.fillText(`班級座號代號：${studentCode}`, 44, 220);
+      ctx.fillStyle = '#9a3412';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(`我的行動：${actionText}`, 44, 280);
+      ctx.font = '15px sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('梧棲中正國小 3-2 × 4-3 社會科地形探索島（本機產出，不上傳）', 44, 365);
+
+      const a = document.createElement('a');
+      a.download = `3-2老街行動卡_${studentCode}.png`;
+      a.href = c.toDataURL('image/png');
+      a.click();
     });
 
     // 行動卡儲存與本機 PNG 圖卡下載
@@ -3145,9 +3583,9 @@
 
     let currentMode = 'overview'; // 'overview' | 'flight' | 'walk'
 
-    // 俯瞰模式狀態
-    const overviewTarget = new THREE.Vector3(0, 3, -6);
-    let overviewDist = 175;
+    // 俯瞰模式狀態（預設聚焦 3-2 梧棲老街主軸）
+    const overviewTarget = new THREE.Vector3(-47, 3, -34);
+    let overviewDist = 115;
     const overviewDir = new THREE.Vector3(-108, 105, 154).normalize();
     let flyLerp = null; // { startPos, endPos, startTarget, endTarget, t, duration }
 
@@ -3380,7 +3818,7 @@
     birdGroup.visible = false;
     scene.add(birdGroup);
 
-    const birdState = { x: 0, y: 20, z: 0, yaw: 0 };
+    const birdState = { x: -47, y: 20, z: -34, yaw: 0 };
 
     // 依設計圖重塑：梧棲中正國小學生探險家（含布料紋理、安全黃帽、橘色書包、四肢擺動）
     const kidGroup = new THREE.Group();
@@ -3558,7 +3996,16 @@
       return { x: cx, z: cz };
     }
 
-    const kidState = { x: 0, y: 2.2, z: 8.5, vy: 0, onGround: true, yaw: 0, camYaw: 0, camPitch: 0.36 };
+    const kidState = {
+      x: -51.5,
+      y: getTerrainHeight(-51.5, -34.0),
+      z: -34.0,
+      vy: 0,
+      onGround: true,
+      yaw: -Math.PI / 2,
+      camYaw: -Math.PI / 2,
+      camPitch: 0.36
+    };
 
     // 輸入狀態（鍵盤 + 搖桿 + 升降按鈕）
     const keys = {};
@@ -3765,15 +4212,17 @@
           THREE.MathUtils.clamp(refZ, -90, 90)
         );
       } else if (nextMode === 'flight') {
+        // 飛行模式作為空中觀察視角，起飛點對齊目前位置，但不影響步行模式座標
         birdState.x = THREE.MathUtils.clamp(refX, -118, 124);
         birdState.z = THREE.MathUtils.clamp(refZ, -85, 85);
         birdState.y = Math.max(birdState.y, getTerrainHeight(birdState.x, birdState.z) + 14);
       } else if (nextMode === 'walk') {
-        // 步行不掉進海裡：夾在岸邊 x >= -118，且避開建物與中正國小校舍中心
-        let sx = THREE.MathUtils.clamp(refX, -118, 124);
-        let sz = THREE.MathUtils.clamp(refZ, -85, 85);
-        if (Math.abs(sx) < 5 && sz > -8 && sz < 4) sz = 11.5;
-        const safe = resolveBuildingCollision(sx, sz, 0.7);
+        // 步行模式不跟隨飛行位置瞬移：保留原本步行模式的最後位置繼續探索
+        const safe = resolveBuildingCollision(
+          THREE.MathUtils.clamp(kidState.x, -118, 124),
+          THREE.MathUtils.clamp(kidState.z, -85, 85),
+          0.7
+        );
         kidState.x = safe.x;
         kidState.z = safe.z;
         kidState.y = getTerrainHeight(kidState.x, kidState.z);
@@ -3803,8 +4252,8 @@
         name = '西側臺中港海線・三井港區';
         desc = '4-3 主題：與議題相關的節日（世界地球日淨灘・綠能）';
       } else if (x < -30) {
-        name = '梧棲老街・文化出張所與區公所';
-        desc = '4-3 主題：與外來文化相關的節日（潑水節・耶誕節）';
+        name = '梧棲老街・文化出張所（3-2 主軸）';
+        desc = '3-2 老街（港口興起・騎樓牌樓・老店與保存活化）× 4-3 多元文化';
       } else if (x < 52) {
         name = '梧棲海岸平原（中正國小・浩天宮）';
         desc = '4-3 主題：各行各業的節日（教師・警察・勞動節）與國慶';
