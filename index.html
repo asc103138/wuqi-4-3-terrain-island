@@ -1134,17 +1134,25 @@
         }
       }
       const rDummy = new THREE.Object3D();
+      rDummy.rotation.order = 'YXZ';
       const buildAsphalt = (segs, width, colorHex, yOff) => {
         const geo = new THREE.BoxGeometry(1, 0.08, width);
         const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.92, metalness: 0.04 });
         const mesh = new THREE.InstancedMesh(geo, mat, segs.length);
         segs.forEach((s, idx) => {
+          const y1 = getTerrainHeight(s.x1, s.z1) + yOff;
+          const y2 = getTerrainHeight(s.x2, s.z2) + yOff;
           const mx = (s.x1 + s.x2) * 0.5;
+          const my = (y1 + y2) * 0.5;
           const mz = (s.z1 + s.z2) * 0.5;
-          const my = getTerrainHeight(mx, mz) + yOff;
+          const dx = s.x2 - s.x1;
+          const dy = y2 - y1;
+          const dz = s.z2 - s.z1;
+          const horiz = Math.hypot(dx, dz) || 1;
+          const len3d = Math.hypot(horiz, dy);
           rDummy.position.set(mx, my, mz);
-          rDummy.scale.set(s.len + 0.35, 1, 1);
-          rDummy.rotation.set(0, -Math.atan2(s.z2 - s.z1, s.x2 - s.x1), 0);
+          rDummy.scale.set(len3d + 0.35, 1, 1);
+          rDummy.rotation.set(0, -Math.atan2(dz, dx), Math.atan2(dy, horiz));
           rDummy.updateMatrix();
           mesh.setMatrixAt(idx, rDummy.matrix);
         });
@@ -1154,9 +1162,9 @@
       buildAsphalt(subSegs, 1.6, 0x4b5563, 0.08);
     }
 
-    // 幹道中央黃線與次要道路
-    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xf2c94c, 0.24, (r) => r.t === 'trunk' || r.t === 'primary'));
-    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xe2e8f0, 0.20, (r) => r.t === 'secondary' || r.t === 'tertiary'));
+    // 幹道中央黃線與次要道路（貼齊斜坡路面頂面之上，避免被路面吞沒）
+    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xf2c94c, 0.18, (r) => r.t === 'trunk' || r.t === 'primary'));
+    scene.add(buildLinesMesh(WUQI_ENV_DATA.roads, 0xe2e8f0, 0.15, (r) => r.t === 'secondary' || r.t === 'tertiary'));
 
     // 水系：梧棲大排、五福圳、南簡排水（動態流動水紋＋高光波紋）
     const canalFlowTex = (() => {
@@ -1668,12 +1676,14 @@
         for (let d = 1.8; d < segLen - 1.8 && hIdx < maxHouses; d += 2.6) {
           for (const side of [-1, 1]) {
             if (hIdx >= maxHouses) break;
-            const bx = x1 + dirX * d + normX * (2.15 * side);
-            const bz = z1 + dirZ * d + normZ * (2.15 * side);
+            const setback = item.t === 'primary' ? 2.95 : 2.55;
+            const bx = x1 + dirX * d + normX * (setback * side);
+            const bz = z1 + dirZ * d + normZ * (setback * side);
             if (bx < -108 || bx > 95 || Math.abs(bz) > 80) continue;
             if (Math.hypot(bx, bz) < 10) continue; // 避開市區核心路口
             if (bx >= 4.0 && bx <= 14.0 && bz >= -9.0 && bz <= 2.5) continue; // 避開中正國小校園街廓
             if (bx >= -60 && bx <= -31 && bz >= -43 && bz <= -25) continue; // 保留給 3-2 梧棲老街加寬加長紅磚騎樓街屋群
+            if (getMinDistToRoad(bx, bz) < 2.25) continue; // 嚴格避開加寬後的馬路與斜坡路口
             // 檢查不與已蓋透天重疊
             let tooClose = false;
             for (const p of placedHouses) {
