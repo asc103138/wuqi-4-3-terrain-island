@@ -115,57 +115,86 @@
     .mode-switch {
       position: relative;
       display: inline-flex; align-items: center; gap: 10px;
-      background: linear-gradient(180deg, #eef4f9 0%, #ffffff 100%);
+      background: linear-gradient(160deg, #dde7f0 0%, #eef4f9 100%);
       padding: 7px 9px; border-radius: 999px;
       border: 2px solid #244763;
-      box-shadow: inset 0 3px 7px rgba(20, 44, 64, 0.14), 0 6px 16px rgba(0, 0, 0, 0.14);
+      box-shadow:
+        inset 5px 6px 12px rgba(36, 71, 99, 0.30),
+        inset -4px -4px 10px rgba(255, 255, 255, 0.95),
+        inset 0 1px 2px rgba(36, 71, 99, 0.22),
+        0 8px 18px rgba(0, 0, 0, 0.16);
+    }
+    .mode-shadow-wrap {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 0;
+      border-radius: inherit;
+      filter:
+        drop-shadow(-4px -4px 6px rgba(255, 255, 255, 0.85))
+        drop-shadow(5px 7px 10px rgba(20, 44, 64, 0.38))
+        drop-shadow(2px 3px 4px rgba(20, 44, 64, 0.22));
     }
     .mode-goo-layer {
       position: absolute; inset: 0;
-      pointer-events: none; z-index: 0;
+      pointer-events: none;
       border-radius: inherit;
     }
     .mode-switch.is-morphing .mode-goo-layer {
       filter: url(#liquid-goo);
     }
     .mode-goo-pill {
-      position: absolute; top: 7px; left: 0;
-      height: calc(100% - 14px);
+      position: absolute; top: 50%; left: 0;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 28%, #3a89c9 0%, #1d5d8f 58%, #144369 100%);
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.42), 0 3px 10px rgba(29, 93, 143, 0.38);
-      will-change: transform, width;
+      background: radial-gradient(circle at 32% 24%, #6cb8f5 0%, #2a7ec2 34%, #1d5d8f 68%, #123f63 100%);
+      will-change: transform, width, height;
     }
     .mode-goo-droplet,
     .mode-goo-lead {
       position: absolute; top: 50%; left: 0;
-      width: 30px; height: 30px; margin-top: -15px;
+      width: 28px; height: 28px;
       border-radius: 50%;
-      background: #1d5d8f;
+      background: radial-gradient(circle at 32% 24%, #6cb8f5 0%, #2a7ec2 38%, #1d5d8f 75%, #123f63 100%);
       opacity: 0;
       will-change: transform, opacity;
     }
-    .mode-switch.is-morphing .mode-goo-pill {
-      background: #1d5d8f;
-      box-shadow: none;
+    .mode-mat-layer {
+      position: absolute; inset: 0;
+      pointer-events: none; z-index: 1;
+      border-radius: inherit;
+      transition: opacity 0.14s ease;
     }
-    .mode-switch.no-fx .mode-goo-layer { display: none; }
+    .mode-mat-pill {
+      position: absolute; top: 50%; left: 0;
+      border-radius: 999px;
+      --sx: 32%;
+      box-shadow:
+        inset 2px 3px 4px rgba(255, 255, 255, 0.68),
+        inset -5px -7px 12px rgba(10, 38, 66, 0.52),
+        inset 8px 10px 16px rgba(135, 206, 250, 0.42);
+      background:
+        radial-gradient(ellipse 46% 30% at var(--sx) 22%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 72%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 40%, rgba(10, 38, 66, 0.22) 96%);
+      will-change: transform, width, height;
+    }
+    .mode-switch.no-fx .mode-shadow-wrap,
+    .mode-switch.no-fx .mode-mat-layer { display: none; }
     .mode-btn {
-      position: relative; z-index: 1;
+      position: relative; z-index: 2;
       border: none; border-radius: 999px;
       min-height: 44px; padding: 8px 18px;
       font-size: 15px; font-weight: 700; cursor: pointer;
       background: transparent; color: #142c40;
-      transition: color 0.16s ease, background-color 0.16s ease, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: color 0.16s ease, background-color 0.16s ease, text-shadow 0.16s ease, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     .mode-btn:hover:not(.active) {
-      background: rgba(29, 93, 143, 0.1);
+      background: rgba(29, 93, 143, 0.08);
     }
     .mode-btn.active {
       background: transparent; color: #fff;
+      text-shadow: 0 1px 3px rgba(10, 38, 66, 0.72);
     }
     .mode-switch.is-morphing .mode-btn.active {
-      transition-delay: 0.28s;
+      transition-delay: 0.22s;
     }
     .mode-switch.no-fx .mode-btn.active {
       background: #1d5d8f; color: #fff;
@@ -173,7 +202,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .mode-switch.is-morphing .mode-goo-layer { filter: none; }
-      .mode-goo-droplet { display: none; }
+      .mode-goo-droplet, .mode-goo-lead { display: none; }
     }
     .nav-bar {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
@@ -641,19 +670,23 @@
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;">
     <defs>
       <filter id="liquid-goo" x="-30%" y="-60%" width="160%" height="220%">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="goo" />
-        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b" />
+        <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
       </filter>
     </defs>
   </svg>
 
   <div class="top-controls">
     <div class="mode-switch" id="mode-switch">
-      <div class="mode-goo-layer" aria-hidden="true">
-        <div class="mode-goo-pill" id="mode-goo-pill"></div>
-        <div class="mode-goo-droplet" id="mode-goo-droplet"></div>
-        <div class="mode-goo-lead" id="mode-goo-lead"></div>
+      <div class="mode-shadow-wrap" aria-hidden="true">
+        <div class="mode-goo-layer">
+          <div class="mode-goo-pill" id="mode-goo-pill"></div>
+          <div class="mode-goo-droplet" id="mode-goo-droplet"></div>
+          <div class="mode-goo-lead" id="mode-goo-lead"></div>
+        </div>
+      </div>
+      <div class="mode-mat-layer" id="mode-mat-layer" aria-hidden="true">
+        <div class="mode-mat-pill" id="mode-mat-pill"></div>
       </div>
       <button class="mode-btn active" data-mode="overview">1 俯瞰</button>
       <button class="mode-btn" data-mode="flight">2 飛行</button>
@@ -1187,37 +1220,66 @@
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(16, 1);
+      tex.repeat.set(1, 1);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     })();
 
     const canalSegments = [];
+    const canalMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: canalFlowTex,
+      bumpMap: canalFlowTex,
+      bumpScale: 0.04,
+      roughness: 0.16,
+      metalness: 0.25,
+      side: THREE.DoubleSide
+    });
+    waterMats.push(canalMat);
+
+    // 貼合真實地形高程的流動水帶（Ribbon），不再用 tube.scale(1,0.18,1) 把水溝壓到地底下！
     for (const w of WUQI_ENV_DATA.waterways) {
-      const pts3d = [];
-      for (const [wx, wz] of w.p) {
-        if (Math.abs(wx) > 135 || Math.abs(wz) > 95) continue;
-        pts3d.push(new THREE.Vector3(wx, getTerrainHeight(wx, wz) + 0.03, wz));
+      const pts2d = w.p.filter(([wx, wz]) => Math.abs(wx) <= 135 && Math.abs(wz) <= 95);
+      if (pts2d.length < 2) continue;
+      for (let i = 0; i < pts2d.length - 1; i++) {
+        canalSegments.push([pts2d[i][0], pts2d[i][1], pts2d[i + 1][0], pts2d[i + 1][1]]);
       }
-      if (pts3d.length >= 2) {
-        for (let i = 0; i < w.p.length - 1; i++) {
-          canalSegments.push([w.p[i][0], w.p[i][1], w.p[i + 1][0], w.p[i + 1][1]]);
+      const halfW = (w.n && w.n.length > 0) || w.t === 'canal' ? 0.78 : 0.48;
+      const posArr = [];
+      const uvArr = [];
+      const idxArr = [];
+      let arcLen = 0;
+      for (let i = 0; i < pts2d.length; i++) {
+        const [px, pz] = pts2d[i];
+        if (i > 0) {
+          arcLen += Math.hypot(px - pts2d[i - 1][0], pz - pts2d[i - 1][1]);
         }
-        const curve = new THREE.CatmullRomCurve3(pts3d);
-        const tube = new THREE.TubeGeometry(curve, Math.max(8, pts3d.length * 3), 0.72, 5, false);
-        tube.scale(1, 0.18, 1);
-        const wMat = new THREE.MeshStandardMaterial({
-          color: 0xffffff,
-          map: canalFlowTex,
-          bumpMap: canalFlowTex,
-          bumpScale: 0.045,
-          roughness: 0.16,
-          metalness: 0.32
-        });
-        waterMats.push(wMat);
-        const mesh = new THREE.Mesh(tube, wMat);
-        scene.add(mesh);
+        const prev = pts2d[Math.max(0, i - 1)];
+        const next = pts2d[Math.min(pts2d.length - 1, i + 1)];
+        const dx = next[0] - prev[0];
+        const dz = next[1] - prev[1];
+        const len = Math.hypot(dx, dz) || 1;
+        const nx = -dz / len;
+        const nz = dx / len;
+        const lx = px - nx * halfW, lz = pz - nz * halfW;
+        const rx = px + nx * halfW, rz = pz + nz * halfW;
+        const ly = getTerrainHeight(lx, lz) + 0.065;
+        const ry = getTerrainHeight(rx, rz) + 0.065;
+        posArr.push(lx, ly, lz, rx, ry, rz);
+        const u = arcLen / 8.0;
+        uvArr.push(u, 0, u, 1);
+        if (i < pts2d.length - 1) {
+          const b = i * 2;
+          idxArr.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
       }
+      const ribbonGeo = new THREE.BufferGeometry();
+      ribbonGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+      ribbonGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
+      ribbonGeo.setIndex(idxArr);
+      ribbonGeo.computeVertexNormals();
+      const mesh = new THREE.Mesh(ribbonGeo, canalMat);
+      scene.add(mesh);
     }
 
     // 排水溝與道路交叉處自動產生水泥涵洞橋護欄（避免水帶切穿馬路的違和感）
@@ -4712,11 +4774,13 @@
       });
     });
 
-    // 模式切換邏輯（含 liquid-soft-ui-morph 液態融合動效與 Chromebook 降級）
+    // 模式切換邏輯（依 liquid-soft-ui-morph 彈簧物理積分＋三層柔影＋Bevel/Specular 立體材質層）
     const modeSwitchEl = document.getElementById('mode-switch');
     const modeGooPill = document.getElementById('mode-goo-pill');
     const modeGooDroplet = document.getElementById('mode-goo-droplet');
     const modeGooLead = document.getElementById('mode-goo-lead');
+    const modeMatLayer = document.getElementById('mode-mat-layer');
+    const modeMatPill = document.getElementById('mode-mat-pill');
     const modeButtons = document.querySelectorAll('.mode-btn');
     const navBar = document.getElementById('nav-bar');
     const flightPad = document.getElementById('flight-pad');
@@ -4728,98 +4792,151 @@
       modeSwitchEl.classList.add('no-fx');
     }
 
-    let pillState = { x: 0, w: 0, initialized: false };
-    let pillAnim = null;
-    let dropletAnim = null;
-    let leadAnim = null;
-    let morphEndTimer = null;
+    const SPRING_MAIN = { k: 34, d: 8.5 };
+    const SPRING_SAT = { k: 16, d: 6.5 };
+    const pillSpring = {
+      initialized: false,
+      cx: 0, vx: 0, tx: 0,
+      w: 0, vw: 0, tw: 0,
+      h: 44, vh: 0, th: 44,
+      satX: 0, satVx: 0, satScale: 0,
+      leadX: 0, leadVx: 0, leadScale: 0,
+      rafId: null,
+      lastTime: 0,
+      morphTimer: 0
+    };
 
-    function updateModeGooPill(targetBtn, animate = true) {
-      if (!targetBtn || !modeSwitchEl || !modeGooPill || fxDisabled) return;
-      const nextX = targetBtn.offsetLeft;
-      const nextW = targetBtn.offsetWidth;
-      if (!nextW) return;
+    function applyLiquidRender() {
+      const { cx, vx, w, h, satX, satScale, leadX, leadScale } = pillSpring;
+      const sx = Math.max(14, Math.min(58, 32 + vx * 0.03));
+      const tx = cx - w * 0.5;
+      const ty = -h * 0.5;
+      const pillCss = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px)`;
 
-      if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
-      if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
-      if (leadAnim) { leadAnim.cancel(); leadAnim = null; }
-      if (morphEndTimer) { clearTimeout(morphEndTimer); morphEndTimer = null; }
+      modeGooPill.style.width = `${w.toFixed(2)}px`;
+      modeGooPill.style.height = `${h.toFixed(2)}px`;
+      modeGooPill.style.transform = pillCss;
 
-      if (!animate || !pillState.initialized || typeof modeGooPill.animate !== 'function') {
+      if (modeMatPill) {
+        modeMatPill.style.width = `${w.toFixed(2)}px`;
+        modeMatPill.style.height = `${h.toFixed(2)}px`;
+        modeMatPill.style.transform = pillCss;
+        modeMatPill.style.setProperty('--sx', `${sx.toFixed(1)}%`);
+      }
+
+      if (modeGooDroplet) {
+        modeGooDroplet.style.opacity = satScale > 0.04 ? '1' : '0';
+        modeGooDroplet.style.transform = `translate(${(satX - 14).toFixed(2)}px, -14px) scale(${satScale.toFixed(3)})`;
+      }
+      if (modeGooLead) {
+        modeGooLead.style.opacity = leadScale > 0.04 ? '1' : '0';
+        modeGooLead.style.transform = `translate(${(leadX - 14).toFixed(2)}px, -14px) scale(${leadScale.toFixed(3)})`;
+      }
+    }
+
+    function stepLiquidPhysics(now) {
+      const rawDt = Math.min(1 / 30, Math.max(0.001, (now - pillSpring.lastTime) / 1000));
+      pillSpring.lastTime = now;
+      const subDt = rawDt / 3;
+
+      for (let s = 0; s < 3; s++) {
+        // 形變期間目標先收縮成水滴，過 0.16s 後脹回目標膠囊寬高
+        const dist = Math.abs(pillSpring.tx - pillSpring.cx);
+        const speed = Math.abs(pillSpring.vx);
+        const curTw = dist > 18 ? 40 : pillSpring.tw;
+        const curTh = dist > 18 ? 34 : pillSpring.th;
+
+        const ax = SPRING_MAIN.k * (pillSpring.tx - pillSpring.cx) - SPRING_MAIN.d * pillSpring.vx;
+        pillSpring.vx += ax * subDt * 60 * 0.16;
+        pillSpring.cx += pillSpring.vx * subDt * 60 * 0.16;
+
+        const aw = SPRING_MAIN.k * (curTw - pillSpring.w) - SPRING_MAIN.d * pillSpring.vw;
+        pillSpring.vw += aw * subDt * 60 * 0.16;
+        pillSpring.w = Math.max(26, pillSpring.w + pillSpring.vw * subDt * 60 * 0.16);
+
+        const ah = SPRING_MAIN.k * (curTh - pillSpring.h) - SPRING_MAIN.d * pillSpring.vh;
+        pillSpring.vh += ah * subDt * 60 * 0.16;
+        pillSpring.h = Math.max(26, pillSpring.h + pillSpring.vh * subDt * 60 * 0.16);
+
+        // 黏滯衛星水珠（較低剛度 k=16, d=6.5，產生拉絲滯後）
+        const sax = SPRING_SAT.k * (pillSpring.cx - pillSpring.satX) - SPRING_SAT.d * pillSpring.satVx;
+        pillSpring.satVx += sax * subDt * 60 * 0.16;
+        pillSpring.satX += pillSpring.satVx * subDt * 60 * 0.16;
+
+        const lax = (SPRING_SAT.k * 1.4) * (pillSpring.tx - pillSpring.leadX) - SPRING_SAT.d * pillSpring.leadVx;
+        pillSpring.leadVx += lax * subDt * 60 * 0.16;
+        pillSpring.leadX += pillSpring.leadVx * subDt * 60 * 0.16;
+
+        const activeMotion = Math.min(1, (dist + speed * 0.08) / 28);
+        pillSpring.satScale += (activeMotion - pillSpring.satScale) * 0.18;
+        pillSpring.leadScale += (activeMotion * 0.9 - pillSpring.leadScale) * 0.18;
+      }
+
+      // 材質層在融化移動中淡至 0.15、接近成形 0.55、穩定後回 1.0（避免分開斜面破壞融合）
+      const distRemain = Math.abs(pillSpring.tx - pillSpring.cx);
+      if (modeMatLayer) {
+        modeMatLayer.style.opacity = distRemain > 24 ? '0.15' : (distRemain > 4 ? '0.55' : '1');
+      }
+
+      applyLiquidRender();
+
+      const settled =
+        Math.abs(pillSpring.tx - pillSpring.cx) < 0.35 &&
+        Math.abs(pillSpring.vx) < 0.35 &&
+        Math.abs(pillSpring.tw - pillSpring.w) < 0.35 &&
+        Math.abs(pillSpring.th - pillSpring.h) < 0.35 &&
+        Math.abs(pillSpring.cx - pillSpring.satX) < 0.8;
+
+      if (settled) {
+        pillSpring.cx = pillSpring.tx;
+        pillSpring.w = pillSpring.tw;
+        pillSpring.h = pillSpring.th;
+        pillSpring.vx = pillSpring.vw = pillSpring.vh = 0;
+        pillSpring.satScale = 0;
+        pillSpring.leadScale = 0;
+        if (modeMatLayer) modeMatLayer.style.opacity = '1';
         modeSwitchEl.classList.remove('is-morphing');
-        modeGooPill.style.width = `${nextW}px`;
-        modeGooPill.style.transform = `translateX(${nextX}px)`;
-        if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
-        if (modeGooLead) modeGooLead.style.opacity = '0';
-        pillState = { x: nextX, w: nextW, initialized: true };
+        applyLiquidRender();
+        pillSpring.rafId = null;
         return;
       }
 
-      const prevX = pillState.x;
-      const prevW = pillState.w;
-      const prevCenter = prevX + prevW * 0.5 - 15;
-      const nextCenter = nextX + nextW * 0.5 - 15;
-      const dir = nextCenter >= prevCenter ? 1 : -1;
-      const blobW = 40;
-      const midX = (prevCenter + nextCenter) * 0.5 - (blobW * 0.5 - 15);
+      pillSpring.rafId = requestAnimationFrame(stepLiquidPhysics);
+    }
 
+    function updateModeGooPill(targetBtn, animate = true) {
+      if (!targetBtn || !modeSwitchEl || !modeGooPill || fxDisabled) return;
+      const nextW = targetBtn.offsetWidth;
+      const nextH = targetBtn.offsetHeight || 44;
+      const nextCx = targetBtn.offsetLeft + nextW * 0.5;
+      if (!nextW) return;
+
+      if (!animate || !pillSpring.initialized) {
+        if (pillSpring.rafId) { cancelAnimationFrame(pillSpring.rafId); pillSpring.rafId = null; }
+        modeSwitchEl.classList.remove('is-morphing');
+        pillSpring.cx = pillSpring.tx = pillSpring.satX = pillSpring.leadX = nextCx;
+        pillSpring.w = pillSpring.tw = nextW;
+        pillSpring.h = pillSpring.th = nextH;
+        pillSpring.vx = pillSpring.vw = pillSpring.vh = 0;
+        pillSpring.satScale = pillSpring.leadScale = 0;
+        pillSpring.initialized = true;
+        if (modeMatLayer) modeMatLayer.style.opacity = '1';
+        applyLiquidRender();
+        return;
+      }
+
+      pillSpring.tx = nextCx;
+      pillSpring.tw = nextW;
+      pillSpring.th = nextH;
+      pillSpring.leadX = nextCx;
+      pillSpring.leadScale = 0.85;
+      pillSpring.satScale = 1.0;
       modeSwitchEl.classList.add('is-morphing');
 
-      // 主液體：先縮成圓水滴 -> 拉出細腰往目標滑動 -> 過衝膨脹再彈回膠囊
-      pillAnim = modeGooPill.animate(
-        [
-          { transform: `translateX(${prevX}px) scale(1, 1)`, width: `${prevW}px` },
-          { transform: `translateX(${prevCenter - 5}px) scale(0.92, 1.1)`, width: `${blobW}px`, offset: 0.25 },
-          { transform: `translateX(${midX}px) scale(1.26, 0.68)`, width: `${blobW + 8}px`, offset: 0.5 },
-          { transform: `translateX(${nextX - dir * 5}px) scale(1.06, 1.08)`, width: `${nextW}px`, offset: 0.8 },
-          { transform: `translateX(${nextX}px) scale(0.97, 0.96)`, width: `${nextW}px`, offset: 0.92 },
-          { transform: `translateX(${nextX}px) scale(1, 1)`, width: `${nextW}px` }
-        ],
-        { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
-      );
-
-      // 拖尾水滴：留在原處拉絲，再快速追上吸回主水滴
-      if (modeGooDroplet) {
-        dropletAnim = modeGooDroplet.animate(
-          [
-            { transform: `translateX(${prevCenter}px) scale(0.9)`, opacity: 1 },
-            { transform: `translateX(${prevCenter + dir * 8}px) scale(1.12)`, opacity: 1, offset: 0.35 },
-            { transform: `translateX(${(prevCenter + nextCenter) * 0.52}px) scale(1)`, opacity: 1, offset: 0.6 },
-            { transform: `translateX(${nextCenter}px) scale(0.6)`, opacity: 0.95, offset: 0.82 },
-            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 }
-          ],
-          { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
-        );
+      if (!pillSpring.rafId) {
+        pillSpring.lastTime = performance.now();
+        pillSpring.rafId = requestAnimationFrame(stepLiquidPhysics);
       }
-
-      // 前導小水珠：在目標位置先冒出，迎接主液體拉橋融合
-      if (modeGooLead) {
-        leadAnim = modeGooLead.animate(
-          [
-            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 },
-            { transform: `translateX(${nextCenter}px) scale(1)`, opacity: 1, offset: 0.32 },
-            { transform: `translateX(${nextCenter - dir * 8}px) scale(1.18)`, opacity: 1, offset: 0.56 },
-            { transform: `translateX(${nextCenter}px) scale(0.7)`, opacity: 0.9, offset: 0.8 },
-            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 }
-          ],
-          { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
-        );
-      }
-
-      const finishMorph = () => {
-        modeSwitchEl.classList.remove('is-morphing');
-        modeGooPill.style.width = `${nextW}px`;
-        modeGooPill.style.transform = `translateX(${nextX}px)`;
-        if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
-        if (modeGooLead) modeGooLead.style.opacity = '0';
-        if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
-        if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
-        if (leadAnim) { leadAnim.cancel(); leadAnim = null; }
-      };
-
-      pillAnim.onfinish = finishMorph;
-      morphEndTimer = setTimeout(finishMorph, 800);
-      pillState = { x: nextX, w: nextW, initialized: true };
     }
 
     function switchMode(nextMode) {
