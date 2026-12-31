@@ -5029,6 +5029,8 @@
         lampBulbMat.emissiveIntensity = 0.0;
         festivalGlowGroup.visible = enableBloom;
         winGlow = 0.0;
+        seaMat.color.setHex(0x2d87b8);
+        for (const wm of waterMats) wm.envMapIntensity = 1.0;
       } else if (mode === 'dusk') {
         daynightStatusBadge.textContent = '時段：黃昏夕陽';
         daynightStatusBadge.style.background = '#ffedd5';
@@ -5043,6 +5045,8 @@
         lampBulbMat.emissiveIntensity = 0.65;
         festivalGlowGroup.visible = enableBloom;
         winGlow = 0.42;
+        seaMat.color.setHex(0x3a6485);
+        for (const wm of waterMats) wm.envMapIntensity = 0.45;
       } else {
         daynightStatusBadge.textContent = '時段：慶典夜';
         daynightStatusBadge.style.background = '#1e293b';
@@ -5058,6 +5062,8 @@
         lampBulbMat.emissiveIntensity = 1.5;
         festivalGlowGroup.visible = true;
         winGlow = 0.95;
+        seaMat.color.setHex(0x0c2240);
+        for (const wm of waterMats) wm.envMapIntensity = 0.12;
       }
 
       // 統一更新全鎮透天與地標建築夜間窗燈
