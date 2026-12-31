@@ -1434,6 +1434,8 @@
       const pierMat = new THREE.MeshStandardMaterial({ map: concreteTex, color: 0xa2acb8, roughness: 0.92 });
 
       const pierColliders = [];
+      const elevatedZones = [];
+      window.__elevatedZones = elevatedZones;
       function distToGroundRoad(x, z) {
         let best = Infinity;
         for (const r of WUQI_ENV_DATA.roads) {
@@ -1488,6 +1490,7 @@
           const y1 = getTerrainHeight(x1, z1) + getElev(i);
           const y2 = getTerrainHeight(x2, z2) + getElev(i + 1);
           const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5, mz = (z1 + z2) * 0.5;
+          elevatedZones.push({ x1, z1, x2, z2, topY: Math.max(y1, y2) + girderH * 0.5 + railH, halfW: deckW * 0.5 });
           const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
           const horiz = Math.hypot(dx, dz) || 1;
           const len3d = Math.hypot(horiz, dy);
@@ -5943,7 +5946,19 @@
         birdState.z = THREE.MathUtils.clamp(birdState.z + fwdZ * moveInput * FLIGHT_MOVE_SPEED * dt, -88, 88);
 
         const groundY = getTerrainHeight(birdState.x, birdState.z);
-        birdState.y = THREE.MathUtils.clamp(birdState.y + vertInput * 12 * dt, groundY + 2.0, 75);
+        let minFlightY = groundY + 2.0;
+        const elevList = window.__elevatedZones || [];
+        for (const ez of elevList) {
+          const dx = ez.x2 - ez.x1, dz = ez.z2 - ez.z1;
+          const l2 = dx * dx + dz * dz;
+          if (l2 < 1e-4) continue;
+          const t = Math.max(0, Math.min(1, ((birdState.x - ez.x1) * dx + (birdState.z - ez.z1) * dz) / l2));
+          const dist = Math.hypot(birdState.x - (ez.x1 + t * dx), birdState.z - (ez.z1 + t * dz));
+          if (dist < ez.halfW + 2.2) {
+            minFlightY = Math.max(minFlightY, ez.topY + 1.45);
+          }
+        }
+        birdState.y = THREE.MathUtils.clamp(birdState.y + vertInput * 12 * dt, minFlightY, 75);
 
         // 身體律動＋轉彎側傾＋升降仰俯
         const wPhase = elapsed * 8.2;
@@ -5980,7 +5995,16 @@
           birdState.z - fwdZ * 7.8
         );
         const camGround = getTerrainHeight(desiredCam.x, desiredCam.z);
-        desiredCam.y = Math.max(desiredCam.y, camGround + 1.5);
+        let minCamY = camGround + 1.5;
+        for (const ez of (window.__elevatedZones || [])) {
+          const dx = ez.x2 - ez.x1, dz = ez.z2 - ez.z1, l2 = dx * dx + dz * dz;
+          if (l2 < 1e-4) continue;
+          const t = Math.max(0, Math.min(1, ((desiredCam.x - ez.x1) * dx + (desiredCam.z - ez.z1) * dz) / l2));
+          if (Math.hypot(desiredCam.x - (ez.x1 + t * dx), desiredCam.z - (ez.z1 + t * dz)) < ez.halfW + 1.8) {
+            minCamY = Math.max(minCamY, ez.topY + 1.6);
+          }
+        }
+        desiredCam.y = Math.max(desiredCam.y, minCamY);
         camera.position.lerp(desiredCam, 0.14);
         camera.lookAt(birdState.x + fwdX * 6, birdState.y, birdState.z + fwdZ * 6);
         updateZoneHUD(birdState.x);
