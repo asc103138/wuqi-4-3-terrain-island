@@ -569,14 +569,59 @@
         inset 1px 2px 3px rgba(255, 255, 255, 0.58),
         inset -3px -4px 8px rgba(10, 38, 66, 0.42);
     }
-    @media (max-width: 720px) {
-      .hud-header { width: 210px; padding: 8px 10px; }
-      .hud-header h1 { font-size: 13.5px; }
-      .hud-header .subtitle { display: none; }
-      .top-controls { top: auto; bottom: 54px; width: 94vw; }
+    #mobile-hud-toggle {
+      display: none;
+      position: fixed; top: 10px; right: 10px; z-index: 45;
+      background: rgba(255, 255, 255, 0.94); color: #16324a;
+      border: 2px solid #244763; border-radius: 999px;
+      padding: 6px 12px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18); cursor: pointer;
+    }
+    @media (max-width: 768px) {
+      #mobile-hud-toggle { display: inline-flex; align-items: center; gap: 4px; }
+      /* 預設收合，釋放約 90% 畫面給 3D 探索遊玩 */
+      .hud-header {
+        top: 10px; left: 10px; width: auto; max-width: calc(100vw - 122px);
+        padding: 5px 10px; border-radius: 999px; border-width: 2px;
+      }
+      .hud-header h1 { font-size: 12.5px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hud-header .subtitle,
+      .hud-header .quest-bar,
+      .hud-header .zone-card,
+      .hud-header .profile-bar-wrap { display: none; }
+      .top-right-actions {
+        display: none;
+        position: fixed; top: 52px; right: 10px; left: auto;
+        flex-direction: column; align-items: stretch; gap: 6px;
+        width: 210px; max-height: 70vh; overflow-y: auto;
+        background: rgba(255, 255, 255, 0.96);
+        border: 2px solid #244763; border-radius: 14px; padding: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); z-index: 44;
+      }
+      .hud-legend { display: none; }
+      /* 使用者點開「☰ 資訊選單」時才展開完整資訊欄與圖例 */
+      body.mobile-menu-open .hud-header {
+        border-radius: 14px; padding: 10px 12px; width: calc(100vw - 235px); max-width: 250px;
+      }
+      body.mobile-menu-open .hud-header h1 { white-space: normal; margin-bottom: 4px; }
+      body.mobile-menu-open .hud-header .quest-bar,
+      body.mobile-menu-open .hud-header .zone-card,
+      body.mobile-menu-open .hud-header .profile-bar-wrap { display: block; }
+      body.mobile-menu-open .top-right-actions { display: flex; }
+      body.mobile-menu-open .hud-legend {
+        display: block; bottom: 56px; left: 10px; right: 10px;
+        transform: none; max-width: none; font-size: 10.5px; z-index: 43;
+      }
+      .top-controls { top: auto; bottom: 10px; width: auto; max-width: 96vw; }
+      .mode-switch { padding: 3px; gap: 3px; }
+      .mode-btn { padding: 5px 10px; font-size: 12.5px; }
       .nav-bar { display: none !important; }
-      .top-right-actions { flex-direction: column; align-items: flex-end; }
-      .hud-legend { max-width: 94vw; font-size: 11px; }
+      .joystick-wrap { width: 84px; height: 84px; bottom: 58px; left: 12px; }
+      .joystick-knob { width: 34px; height: 34px; }
+      .action-pad { bottom: 58px; right: 12px; }
+      .act-btn { padding: 7px 10px; font-size: 12px; }
+      .talk-prompt-btn { bottom: 58px; font-size: 13px; padding: 7px 14px; }
+      .dialogue-box { width: 94vw; bottom: 10px; max-height: 75vh; overflow-y: auto; }
     }
     .help-modal {
       position: fixed; inset: 0; background: rgba(15, 32, 46, 0.55);
@@ -783,6 +828,7 @@
     </div>
   </div>
 
+  <button id="mobile-hud-toggle" aria-label="展開或收合資訊與選單">☰ 選單</button>
   <div class="top-right-actions">
     <div class="progress-badge" id="progress-badge">關卡 1/6｜已聊 0/18</div>
     <button class="quiz-launch-btn" id="quiz-launch-btn">測驗（未解鎖）</button>
@@ -5255,6 +5301,25 @@
       btn.addEventListener('click', () => switchMode(btn.dataset.mode));
     });
     updateModeGooPill(document.querySelector('.mode-btn.active'), false);
+
+    // 手機版 HUD 資訊與選單收合控制
+    const mobileHudToggle = document.getElementById('mobile-hud-toggle');
+    if (mobileHudToggle) {
+      mobileHudToggle.addEventListener('click', () => {
+        const open = document.body.classList.toggle('mobile-menu-open');
+        mobileHudToggle.textContent = open ? '✕ 收合' : '☰ 選單';
+      });
+      // 點擊彈窗類按鈕時自動收合手機選單，避免擋住彈窗
+      for (const id of ['quiz-launch-btn', 'notes-btn', 'help-btn']) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', () => {
+            document.body.classList.remove('mobile-menu-open');
+            mobileHudToggle.textContent = '☰ 選單';
+          });
+        }
+      }
+    }
 
     // 怎麼玩彈窗
     const helpModal = document.getElementById('help-modal');
