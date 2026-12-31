@@ -114,11 +114,11 @@
     }
     .mode-switch {
       position: relative;
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.94);
-      padding: 6px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(180deg, #eef4f9 0%, #ffffff 100%);
+      padding: 7px 9px; border-radius: 999px;
       border: 2px solid #244763;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.14);
+      box-shadow: inset 0 3px 7px rgba(20, 44, 64, 0.14), 0 6px 16px rgba(0, 0, 0, 0.14);
     }
     .mode-goo-layer {
       position: absolute; inset: 0;
@@ -129,20 +129,25 @@
       filter: url(#liquid-goo);
     }
     .mode-goo-pill {
-      position: absolute; top: 6px; left: 0;
-      height: calc(100% - 12px);
+      position: absolute; top: 7px; left: 0;
+      height: calc(100% - 14px);
       border-radius: 999px;
-      background: #1d5d8f;
-      box-shadow: inset 0 2px 4px rgba(255,255,255,0.28), 0 2px 8px rgba(29, 93, 143, 0.35);
+      background: radial-gradient(circle at 35% 28%, #3a89c9 0%, #1d5d8f 58%, #144369 100%);
+      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.42), 0 3px 10px rgba(29, 93, 143, 0.38);
       will-change: transform, width;
     }
-    .mode-goo-droplet {
+    .mode-goo-droplet,
+    .mode-goo-lead {
       position: absolute; top: 50%; left: 0;
-      width: 24px; height: 24px; margin-top: -12px;
+      width: 30px; height: 30px; margin-top: -15px;
       border-radius: 50%;
       background: #1d5d8f;
       opacity: 0;
       will-change: transform, opacity;
+    }
+    .mode-switch.is-morphing .mode-goo-pill {
+      background: #1d5d8f;
+      box-shadow: none;
     }
     .mode-switch.no-fx .mode-goo-layer { display: none; }
     .mode-btn {
@@ -158,6 +163,9 @@
     }
     .mode-btn.active {
       background: transparent; color: #fff;
+    }
+    .mode-switch.is-morphing .mode-btn.active {
+      transition-delay: 0.28s;
     }
     .mode-switch.no-fx .mode-btn.active {
       background: #1d5d8f; color: #fff;
@@ -632,9 +640,9 @@
 
   <svg aria-hidden="true" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;">
     <defs>
-      <filter id="liquid-goo" x="-25%" y="-25%" width="150%" height="150%">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
+      <filter id="liquid-goo" x="-30%" y="-60%" width="160%" height="220%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="goo" />
         <feComposite in="SourceGraphic" in2="goo" operator="atop" />
       </filter>
     </defs>
@@ -645,6 +653,7 @@
       <div class="mode-goo-layer" aria-hidden="true">
         <div class="mode-goo-pill" id="mode-goo-pill"></div>
         <div class="mode-goo-droplet" id="mode-goo-droplet"></div>
+        <div class="mode-goo-lead" id="mode-goo-lead"></div>
       </div>
       <button class="mode-btn active" data-mode="overview">1 俯瞰</button>
       <button class="mode-btn" data-mode="flight">2 飛行</button>
@@ -1141,8 +1150,8 @@
         });
         scene.add(mesh);
       };
-      buildAsphalt(mainSegs, 1.45, 0x363d47, 0.11);
-      buildAsphalt(subSegs, 0.85, 0x4b5563, 0.08);
+      buildAsphalt(mainSegs, 2.4, 0x363d47, 0.11);
+      buildAsphalt(subSegs, 1.6, 0x4b5563, 0.08);
     }
 
     // 幹道中央黃線與次要道路
@@ -1175,16 +1184,20 @@
       return tex;
     })();
 
+    const canalSegments = [];
     for (const w of WUQI_ENV_DATA.waterways) {
       const pts3d = [];
       for (const [wx, wz] of w.p) {
         if (Math.abs(wx) > 135 || Math.abs(wz) > 95) continue;
-        pts3d.push(new THREE.Vector3(wx, getTerrainHeight(wx, wz) + 0.25, wz));
+        pts3d.push(new THREE.Vector3(wx, getTerrainHeight(wx, wz) + 0.03, wz));
       }
       if (pts3d.length >= 2) {
+        for (let i = 0; i < w.p.length - 1; i++) {
+          canalSegments.push([w.p[i][0], w.p[i][1], w.p[i + 1][0], w.p[i + 1][1]]);
+        }
         const curve = new THREE.CatmullRomCurve3(pts3d);
-        const tube = new THREE.TubeGeometry(curve, Math.max(8, pts3d.length * 3), 0.78, 5, false);
-        tube.scale(1, 0.25, 1);
+        const tube = new THREE.TubeGeometry(curve, Math.max(8, pts3d.length * 3), 0.72, 5, false);
+        tube.scale(1, 0.18, 1);
         const wMat = new THREE.MeshStandardMaterial({
           color: 0xffffff,
           map: canalFlowTex,
@@ -1196,6 +1209,60 @@
         waterMats.push(wMat);
         const mesh = new THREE.Mesh(tube, wMat);
         scene.add(mesh);
+      }
+    }
+
+    // 排水溝與道路交叉處自動產生水泥涵洞橋護欄（避免水帶切穿馬路的違和感）
+    {
+      const railGeo = new THREE.BoxGeometry(2.6, 0.28, 0.14);
+      const railMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85, flatShading: true });
+      const bridgePts = [];
+      function segCross(ax, az, bx, bz, cx, cz, dx, dz) {
+        const den = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
+        if (Math.abs(den) < 1e-5) return null;
+        const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / den;
+        const u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / den;
+        if (t >= 0.05 && t <= 0.95 && u >= 0.05 && u <= 0.95) {
+          return { x: ax + t * (bx - ax), z: az + t * (bz - az), dx: bx - ax, dz: bz - az };
+        }
+        return null;
+      }
+      for (const r of WUQI_ENV_DATA.roads) {
+        if (r.t !== 'trunk' && r.t !== 'primary' && r.t !== 'secondary' && r.t !== 'tertiary') continue;
+        const halfW = (r.t === 'trunk' || r.t === 'primary') ? 1.28 : 0.88;
+        for (let i = 0; i < r.p.length - 1; i++) {
+          const [ax, az] = r.p[i], [bx, bz] = r.p[i + 1];
+          if (Math.abs(ax) > 120 || Math.abs(az) > 80) continue;
+          for (const [cx, cz, dx, dz] of canalSegments) {
+            const hit = segCross(ax, az, bx, bz, cx, cz, dx, dz);
+            if (!hit) continue;
+            if (bridgePts.some((bp) => Math.hypot(bp.x - hit.x, bp.z - hit.z) < 2.2)) continue;
+            bridgePts.push({ ...hit, halfW });
+            break;
+          }
+        }
+      }
+      const maxRails = Math.min(bridgePts.length * 2, 120);
+      if (maxRails > 0) {
+        const railsMesh = new THREE.InstancedMesh(railGeo, railMat, maxRails);
+        const brDummy = new THREE.Object3D();
+        let ri = 0;
+        for (const bp of bridgePts) {
+          if (ri + 2 > maxRails) break;
+          const len = Math.hypot(bp.dx, bp.dz) || 1;
+          const nx = -bp.dz / len, nz = bp.dx / len;
+          const ry = -Math.atan2(bp.dz, bp.dx);
+          const gy = getTerrainHeight(bp.x, bp.z) + 0.24;
+          for (const side of [-1, 1]) {
+            brDummy.position.set(bp.x + nx * (bp.halfW * side), gy, bp.z + nz * (bp.halfW * side));
+            brDummy.rotation.set(0, ry, 0);
+            brDummy.scale.set(1, 1, 1);
+            brDummy.updateMatrix();
+            railsMesh.setMatrixAt(ri++, brDummy.matrix);
+          }
+        }
+        railsMesh.count = ri;
+        scene.add(railsMesh);
       }
     }
 
@@ -1875,6 +1942,8 @@
         const sx = -58 + ((i * 31) % 88);
         const sz = -46 + ((i * 47) % 84);
         if (Math.hypot(sx, sz) < 9) continue;
+        if (sx >= -60 && sx <= -32 && sz >= -44 && sz <= -24) continue; // 不長在梧棲老街石板步道內
+        if (getMinDistToRoad(sx, sz) < 2.6) continue; // 不長在馬路中央
         const sy = getTerrainHeight(sx, sz);
         if (sy < 0.8) continue;
         dummy.position.set(sx, sy + 0.25, sz);
@@ -2791,45 +2860,58 @@
         return { mesh: g, wheels, halfLen: 2.05 };
       }
 
-      // 建立 GMAP 主要幹道雙向靠右循環路徑（避開 3-2 梧棲老街徒步區）
-      function makeTwoWayLoop(pts2d, laneOffset = 0.48) {
-        const outPts = [];
-        const inPts = [];
-        for (let i = 0; i < pts2d.length; i++) {
-          const prev = pts2d[Math.max(0, i - 1)];
-          const next = pts2d[Math.min(pts2d.length - 1, i + 1)];
-          const dx = next[0] - prev[0];
-          const dz = next[1] - prev[1];
-          const len = Math.hypot(dx, dz) || 1;
-          const rx = -dz / len;
-          const rz = dx / len;
-          const p = pts2d[i];
-          outPts.push(new THREE.Vector3(p[0] + rx * laneOffset, 0, p[1] + rz * laneOffset));
-          inPts.unshift(new THREE.Vector3(p[0] - rx * laneOffset, 0, p[1] - rz * laneOffset));
+      // 100% 鎖死真實 WUQI_ENV_DATA.roads 單向折線（分段線性插值，絕不內插甩出路面！）
+      function makePolylineRoute(pts2d, isMain) {
+        const cumLen = [0];
+        let total = 0;
+        for (let i = 0; i < pts2d.length - 1; i++) {
+          total += Math.hypot(pts2d[i + 1][0] - pts2d[i][0], pts2d[i + 1][1] - pts2d[i][1]);
+          cumLen.push(total);
         }
-        return new THREE.CatmullRomCurve3([...outPts, ...inPts], true, 'centripetal', 0.15);
+        return {
+          pts: pts2d,
+          cumLen,
+          total,
+          isMain,
+          yOff: isMain ? 0.15 : 0.12, // 車輪精準貼齊柏油路面頂面
+          sample(dist) {
+            const d = ((dist % total) + total) % total;
+            let i = 0;
+            while (i < cumLen.length - 2 && cumLen[i + 1] < d) i++;
+            const segLen = cumLen[i + 1] - cumLen[i] || 1;
+            const t = (d - cumLen[i]) / segLen;
+            const p0 = pts2d[i], p1 = pts2d[i + 1];
+            return {
+              x: p0[0] + (p1[0] - p0[0]) * t,
+              z: p0[1] + (p1[1] - p0[1]) * t,
+              tx: p1[0] - p0[0],
+              tz: p1[1] - p0[1]
+            };
+          }
+        };
       }
 
-      const roadCurves = {
-        lingang: makeTwoWayLoop([[-88, 25], [-71, -20.5], [-63, -42.5], [-54, -64]], 0.52),
-        zhonghua: makeTwoWayLoop([[55, 62], [68, 29], [74.5, 16], [86.5, -2.5], [102, -43]], 0.52),
-        wenhua: makeTwoWayLoop([[-47, -12], [-42.5, -23], [-38.7, -33.5], [-33.5, -46], [-30.4, -53.6]], 0.42),
-        gangbu: makeTwoWayLoop([[-34.5, 56], [-41.7, 73], [-48, 82]], 0.45),
-        gangbuN: makeTwoWayLoop([[15.5, -67.5], [22, -50], [28, -32]], 0.42)
+      const roadRoutes = {
+        lingangN: makePolylineRoute([[-89.91, 27.21], [-71.04, -20.51], [-70.71, -21.37], [-66.17, -32.96], [-62.51, -42.29], [-59.73, -49.4], [-56.11, -58.66], [-54.36, -63.14]], true),
+        lingangS: makePolylineRoute([[-54.85, -63.33], [-56.62, -58.81], [-60.21, -49.6], [-63, -42.48], [-66.69, -33.17], [-71.23, -21.57], [-71.56, -20.72], [-90.8, 26.9]], true),
+        zhonghuaN: makePolylineRoute([[75.48, 15.92], [78.11, 11.97], [80.66, 8.01], [83.47, 4.14], [84.99, 1.36], [86.63, -2.11], [86.85, -2.66], [92.57, -16.45], [92.96, -17.56], [97.14, -27.95], [100.23, -35.34], [100.47, -35.85], [100.84, -36.7], [103.49, -43.11]], true),
+        zhonghuaS: makePolylineRoute([[102.83, -43.25], [101.03, -38.74], [99.61, -35.47], [92.4, -17.73], [86.22, -2.98], [86.02, -2.47], [84.42, 1.05], [82.96, 3.69], [80.57, 6.78], [77.43, 11.75], [74.68, 15.44], [73.46, 16.8], [72.52, 18.27], [71.42, 20.18], [70.9, 21.16], [70.04, 22.9], [68.94, 25.46], [67.55, 28.75], [65.88, 32.8]], true),
+        wenhuaS: makePolylineRoute([[-30.6, -53.79], [-31.34, -52.09], [-32.76, -48.55], [-33.83, -45.89], [-35.56, -41.49], [-38.72, -33.48], [-41.09, -27.47], [-42.47, -24.17], [-43.52, -21.58], [-44.55, -19.06], [-45.33, -17.23], [-47.42, -12.34]], false),
+        wenhuaN: makePolylineRoute([[-46.97, -12.2], [-44.23, -18.85], [-42.7, -22.69], [-42.3, -23.72], [-41.18, -26.42], [-39.8, -29.81], [-38.38, -33.36], [-33.48, -45.61], [-30.23, -53.64]], false)
       };
 
       const fleetSpecs = [
-        { type: 'truck', cont: '#1d4ed8', route: 'lingang', u: 0.05, speed: 0.042 },
-        { type: 'truck', cont: '#b91c1c', route: 'lingang', u: 0.55, speed: 0.04 },
-        { type: 'sedan', color: '#3b9ae1', route: 'lingang', u: 0.28, speed: 0.058 },
-        { type: 'bus', route: 'zhonghua', u: 0.1, speed: 0.042 },
-        { type: 'sedan', color: '#f1f5f9', route: 'zhonghua', u: 0.42, speed: 0.055 },
-        { type: 'truck', cont: '#1d4ed8', route: 'zhonghua', u: 0.72, speed: 0.038 },
-        { type: 'bus', route: 'wenhua', u: 0.15, speed: 0.075 },
-        { type: 'sedan', color: '#3b9ae1', route: 'wenhua', u: 0.62, speed: 0.09 },
-        { type: 'sedan', color: '#94a3b8', route: 'wenhua', u: 0.88, speed: 0.085 },
-        { type: 'bus', route: 'gangbu', u: 0.25, speed: 0.11 },
-        { type: 'sedan', color: '#f1f5f9', route: 'gangbuN', u: 0.4, speed: 0.09 }
+        { type: 'truck', cont: '#1d4ed8', route: 'lingangN', frac: 0.12, speed: 6.2 },
+        { type: 'sedan', color: '#3b9ae1', route: 'lingangN', frac: 0.62, speed: 8.6 },
+        { type: 'truck', cont: '#b91c1c', route: 'lingangS', frac: 0.35, speed: 5.9 },
+        { type: 'sedan', color: '#f1f5f9', route: 'lingangS', frac: 0.80, speed: 8.2 },
+        { type: 'bus', route: 'zhonghuaN', frac: 0.18, speed: 6.4 },
+        { type: 'sedan', color: '#94a3b8', route: 'zhonghuaN', frac: 0.68, speed: 8.0 },
+        { type: 'truck', cont: '#1d4ed8', route: 'zhonghuaS', frac: 0.25, speed: 5.8 },
+        { type: 'sedan', color: '#3b9ae1', route: 'zhonghuaS', frac: 0.72, speed: 8.4 },
+        { type: 'bus', route: 'wenhuaS', frac: 0.22, speed: 5.5 },
+        { type: 'sedan', color: '#f1f5f9', route: 'wenhuaS', frac: 0.70, speed: 6.8 },
+        { type: 'sedan', color: '#3b9ae1', route: 'wenhuaN', frac: 0.45, speed: 6.5 }
       ];
 
       for (const spec of fleetSpecs) {
@@ -2838,11 +2920,15 @@
         else if (spec.type === 'truck') model = createPortSemiTruck(spec.cont);
         else model = createSedan(spec.color);
 
+        model.mesh.scale.setScalar(0.62); // 符合道路寬度比例（雙向車體 100% 在柏油路面內）
+        const routeObj = roadRoutes[spec.route];
         scene.add(model.mesh);
         vehiclesList.push({
           ...model,
-          curve: roadCurves[spec.route],
-          u: spec.u,
+          halfLen: model.halfLen * 0.62,
+          routeKey: spec.route,
+          route: routeObj,
+          dist: spec.frac * routeObj.total,
           baseSpeed: spec.speed,
           curSpeed: spec.speed
         });
@@ -3080,17 +3166,17 @@
         { id: 'r16', tag: '3-2 老街', stage: 1, name: '老街建築師阿磚', zoneId: 'oldstreet32', place: '紅磚拱圈騎樓街屋前', x: -50.9, z: -31.5, color: '#b45309', dialogue: '抬頭看看老街的紅磚街屋！一樓相連的「騎樓」能幫行人遮陽避雨，屋頂上方還有雕花裝飾的「牌樓（山牆）」，是老街最經典的建築特色喔！', noteClue: '建築特色：一樓相連「騎樓」遮陽避雨、屋頂上方「牌樓（山牆）」雕花裝飾', askQ: '提問：老街一樓相連、能幫行人遮陽避雨的空間叫什麼？（3字內）', askAnswers: ['騎樓', '亭仔腳'] },
         { id: 'r17', tag: '3-2 老街', stage: 1, name: '餅店林師傅', zoneId: 'oldstreet32', place: '梧棲老街百年老店', x: -45.5, z: -36.5, color: '#9a3412', dialogue: '老街上有百年餅店、中藥房、木屐行等「傳統行業」。後來大馬路開闢、現代商店興起，老店一度沒落，現在靠轉型特色伴手禮重新吸引大家！', noteClue: '老店變遷：傳統行業受現代商店衝擊，靠轉型特色伴手禮重生', askQ: '提問：老街上的百年餅店、中藥房屬於哪種產業？（4字內）', askAnswers: ['傳統行業', '傳統產業', '老店'] },
         { id: 'r18', tag: '3-2 老街', stage: 1, name: '文化志工小張', zoneId: 'oldstreet32', place: '梧棲文化出張所前', x: -45.5, z: -43.5, color: '#d97706', dialogue: '為了不讓家鄉記憶消失，居民和政府合作進行「保存與活化」！把舊警察宿舍群修復改造成「梧棲文化出張所」，讓古蹟變成大家能參觀體驗的好地方！', noteClue: '保存與活化：將舊警察宿舍修復再利用為「梧棲文化出張所」', askQ: '提問：把老建築修復並賦予新用途的做法叫什麼？（5字內）', askAnswers: ['保存與活化', '活化', '保存活化', '古蹟活化'] },
-        { id: 'r1', tag: '4-3 節日', stage: 2, name: '淨灘志工阿海', zoneId: 'port', place: '臺中港海線風車旁', x: -113, z: -38, color: '#2b8cbe', dialogue: '嗨！我是來臺中港海邊淨灘的志工阿海。每年的4月22日是「世界地球日」，大家會用淨灘、騎自行車代步愛護地球；10月15日「世界洗手日」也提醒大家肥皂勤洗手喔！', noteClue: '4/22 世界地球日（淨灘/單車）、10/15 世界洗手日', askQ: '提問：4月22日舉辦淨灘與單車愛護地球的是什麼日？', askAnswers: ['世界地球日', '地球日'] },
+        { id: 'r1', tag: '4-3 節日', stage: 2, name: '淨灘志工阿海', zoneId: 'port', place: '臺中港海線風車旁', x: -113, z: -34.5, color: '#2b8cbe', dialogue: '嗨！我是來臺中港海邊淨灘的志工阿海。每年的4月22日是「世界地球日」，大家會用淨灘、騎自行車代步愛護地球；10月15日「世界洗手日」也提醒大家肥皂勤洗手喔！', noteClue: '4/22 世界地球日（淨灘/單車）、10/15 世界洗手日', askQ: '提問：4月22日舉辦淨灘與單車愛護地球的是什麼日？', askAnswers: ['世界地球日', '地球日'] },
         { id: 'r2', tag: '4-3 節日', stage: 2, name: '港區圖書車小書', zoneId: 'port', place: '三井 OUTLET 港區廣場', x: -102, z: -48, color: '#3caea3', dialogue: '歡迎來到港區行動圖書車！4月23日是「世界閱讀日」，各地會舉辦繪本故事導讀、舊書交換與重視書本版權的遊行喔！', noteClue: '4/23 世界閱讀日：繪本導讀、舊書交換推廣閱讀', askQ: '提問：4月23日舉辦繪本導讀與舊書交換的是什麼日？', askAnswers: ['世界閱讀日', '閱讀日'] },
         { id: 'r3', tag: '4-3 節日', stage: 3, name: '新住民阿南姊', zoneId: 'culture', place: '梧棲老街街口', x: -49, z: -31, color: '#ed553b', dialogue: '你好！4月中旬是泰國、寮國、緬甸等東南亞國家的「潑水節」（又稱宋干節）。大家相互潑水不是吵架，而是象徵洗去過去的不順、獻上新年的祝福喔！', noteClue: '4月中旬 潑水節（宋干節）：東南亞新年相互潑水祝福', askQ: '提問：泰國等東南亞國家相互潑水祈福的是什麼節日？', askAnswers: ['潑水節', '宋干節'] },
         { id: 'r4', tag: '4-3 節日', stage: 3, name: '文化出張所小琳', zoneId: 'culture', place: '梧棲文化出張所旁', x: -43, z: -37, color: '#f28f3b', dialogue: '每年12月25日的「耶誕節」和12月18日的「移民節（國際移民日）」，都是與外來文化相關的節日。參加社區活動能讓我們欣賞並尊重多元文化！', noteClue: '12/25 耶誕節、12/18 移民節：認識並尊重多元文化', askQ: '提問：12月25日慶祝耶穌誕生的外來文化節日是哪一天？', askAnswers: ['耶誕節', '聖誕節'] },
-        { id: 'r5', tag: '4-3 節日', stage: 4, name: '升旗隊長小正', zoneId: 'civic', place: '梧棲中正國小操場', x: 3, z: 3, color: '#d9383a', dialogue: '歡迎來中正國小！1月1日是「開國紀念日」，慶祝中華民國誕生，大家一大早會到升旗廣場參加莊嚴的升旗典禮喔！', noteClue: '1/1 開國紀念日：元旦升旗典禮，紀念國家開始', askQ: '提問：1月1日慶祝中華民國開始、早起升旗的是什麼日？', askAnswers: ['開國紀念日', '元旦'] },
+        { id: 'r5', tag: '4-3 節日', stage: 4, name: '升旗隊長小正', zoneId: 'civic', place: '梧棲中正國小操場', x: -2.2, z: 2.2, color: '#d9383a', dialogue: '歡迎來中正國小！1月1日是「開國紀念日」，慶祝中華民國誕生，大家一大早會到升旗廣場參加莊嚴的升旗典禮喔！', noteClue: '1/1 開國紀念日：元旦升旗典禮，紀念國家開始', askQ: '提問：1月1日慶祝中華民國開始、早起升旗的是什麼日？', askAnswers: ['開國紀念日', '元旦'] },
         { id: 'r6', tag: '4-3 節日', stage: 4, name: '區公所陳科員', zoneId: 'civic', place: '梧棲區公所前廣場', x: -35, z: -23, color: '#4f6d9a', dialogue: '每年10月10日是「國慶日」，電視和廣場會有表演、遊行和漂亮的煙火，加上「和平紀念日」，讓我們了解國家歷史與重要事件並珍惜安定生活。', noteClue: '10/10 國慶日（與和平紀念日）：了解國家歷史與重要事件', askQ: '提問：10月10日有遊行與煙火慶祝的國家重要節日是？', askAnswers: ['國慶日', '雙十節'] },
-        { id: 'r7', tag: '4-3 節日', stage: 5, name: '童綜合林護理師', zoneId: 'jobs', place: '童綜合醫院旁', x: 18, z: 16, color: '#5ab1bb', dialogue: '我們每天都努力守護大家的健康！現代社會有5月1日「勞動節」和6月15日「警察節」，用來感謝各行各業辛勞付出與維持治安的工作者。', noteClue: '5/1 勞動節、6/15 警察節：感謝各行各業的付出與治安維護', askQ: '提問：6月15日感謝警察不辭辛勞維持治安的是什麼節？', askAnswers: ['警察節'] },
+        { id: 'r7', tag: '4-3 節日', stage: 5, name: '童綜合林護理師', zoneId: 'jobs', place: '童綜合醫院旁', x: 22.8, z: 19.8, color: '#5ab1bb', dialogue: '我們每天都努力守護大家的健康！現代社會有5月1日「勞動節」和6月15日「警察節」，用來感謝各行各業辛勞付出與維持治安的工作者。', noteClue: '5/1 勞動節、6/15 警察節：感謝各行各業的付出與治安維護', askQ: '提問：6月15日感謝警察不辭辛勞維持治安的是什麼節？', askAnswers: ['警察節'] },
         { id: 'r8', tag: '4-3 節日', stage: 5, name: '大德國小張老師', zoneId: 'jobs', place: '大庄浩天宮與學區', x: 6, z: 27, color: '#6a994e', dialogue: '9月28日是「教師節」，為了紀念至聖先師孔子並慰勞老師而訂定；另外2月21日「國際母語日」也鼓勵大家多講閩南語、客語或原住民族語喔！', noteClue: '9/28 教師節（紀念孔子）、2/21 國際母語日（保護本土語言）', askQ: '提問：9月28日紀念至聖先師孔子並感謝老師的是什麼節？', askAnswers: ['教師節'] },
-        { id: 'r9', tag: '4-3 節日', stage: 6, name: '中港高中阿青', zoneId: 'life', place: '往東綠地與學區', x: 68, z: -12, color: '#8ac926', dialogue: '臺灣4月4日「兒童節」提醒我們自己的重要性；各國兒童節也不同，捷克是6月1日、新加坡是10月第一個星期五！另外3月29日「青年節」期許青年成為國家棟梁！', noteClue: '4/4 臺灣兒童節（捷克6/1、新加坡10月首週五）、3/29 青年節', askQ: '提問：課本介紹捷克的兒童節是在幾月幾日？', askAnswers: ['6月1日', '6/1', '六月一日'] },
+        { id: 'r9', tag: '4-3 節日', stage: 6, name: '中港高中阿青', zoneId: 'life', place: '往東綠地與學區', x: 68, z: -15.2, color: '#8ac926', dialogue: '臺灣4月4日「兒童節」提醒我們自己的重要性；各國兒童節也不同，捷克是6月1日、新加坡是10月第一個星期五！另外3月29日「青年節」期許青年成為國家棟梁！', noteClue: '4/4 臺灣兒童節（捷克6/1、新加坡10月首週五）、3/29 青年節', askQ: '提問：課本介紹捷克的兒童節是在幾月幾日？', askAnswers: ['6月1日', '6/1', '六月一日'] },
         { id: 'r10', tag: '4-3 節日', stage: 6, name: '山坡奉茶阿嬤', zoneId: 'life', place: '東側大肚台地坡腳', x: 96, z: 14, color: '#bc6c25', dialogue: '5月第二個星期日是「母親節」，學校常有奉茶活動；8月8日取諧音訂為「父親節」，這兩個節日提醒我們對爸爸媽媽表達敬愛喔！', noteClue: '母親節（5月第二個星期日）、8/8 父親節：感謝父母養育之恩', askQ: '提問：取「爸爸」諧音訂在8月8日的是哪一個節日？', askAnswers: ['父親節'] },
-        { id: 'r11', tag: '4-3 節日', stage: 4, name: '春聯阿公', zoneId: 'civic', place: '中正國小跨年春節街', x: -7, z: 6, color: '#e11d48', dialogue: '國曆12月31日晚上大家會在街道跨年倒數，迎接1月1日開國紀念日；而農曆除夕要全家圍爐吃團圓飯、守歲，正月初一春節要貼春聯、穿新衣、拜年與領壓歲錢喔！', noteClue: '跨年（國曆12/31）vs. 除夕與春節（農曆正月初一：圍爐守歲、貼春聯、拜年）', askQ: '提問：農曆正月初一要貼春聯、拜年的是什麼傳統節慶？', askAnswers: ['春節', '過年', '農曆新年'] },
+        { id: 'r11', tag: '4-3 節日', stage: 4, name: '春聯阿公', zoneId: 'civic', place: '中正國小跨年春節街', x: -5.5, z: 8.4, color: '#e11d48', dialogue: '國曆12月31日晚上大家會在街道跨年倒數，迎接1月1日開國紀念日；而農曆除夕要全家圍爐吃團圓飯、守歲，正月初一春節要貼春聯、穿新衣、拜年與領壓歲錢喔！', noteClue: '跨年（國曆12/31）vs. 除夕與春節（農曆正月初一：圍爐守歲、貼春聯、拜年）', askQ: '提問：農曆正月初一要貼春聯、拜年的是什麼傳統節慶？', askAnswers: ['春節', '過年', '農曆新年'] },
         { id: 'r12', tag: '4-3 節日', stage: 3, name: '提燈小妹', zoneId: 'culture', place: '梧棲老街元宵燈區', x: -52, z: -38, color: '#f59e0b', dialogue: '農曆正月十五是「元宵節」，又稱上元節，是一年中第一個月圓的夜晚！大家會提花燈、猜燈謎、吃象徵團圓的湯圓或元宵喔！', noteClue: '元宵節（農曆正月十五）：賞花燈、猜燈謎、吃湯圓', askQ: '提問：農曆正月十五提花燈、猜燈謎、吃湯圓的是什麼節？', askAnswers: ['元宵節', '上元節'] },
         { id: 'r13', tag: '4-3 節日', stage: 5, name: '端午阿香姨', zoneId: 'jobs', place: '浩天宮與梧棲大排旁', x: 12, z: 32, color: '#059669', dialogue: '農曆五月五日「端午節」天氣漸熱、蚊蟲變多，人們會划龍舟、吃粽子，並在門口掛艾草和菖蒲、讓孩子戴香包來驅邪避疫喔！', noteClue: '端午節（農曆五月五日）：划龍舟、吃粽子、掛艾草菖蒲、戴香包', askQ: '提問：農曆五月五日划龍舟、吃粽子、掛艾草的是什麼節？', askAnswers: ['端午節'] },
         { id: 'r14', tag: '4-3 節日', stage: 6, name: '中秋賞月伯', zoneId: 'life', place: '大肚台地坡腳賞月坪', x: 88, z: 8, color: '#d97706', dialogue: '傳統節慶中，國曆4月4日或5日左右的「清明節」會掃墓祭祖、吃潤餅緬懷先人；農曆八月十五「中秋節」則是一家人賞月、吃月餅和柚子團圓的日子！', noteClue: '清明節（國曆4月掃墓祭祖）；中秋節（農曆八月十五賞月、吃月餅柚子）', askQ: '提問：依國曆在4月掃墓祭祖、緬懷先人的是什麼節日？', askAnswers: ['清明節'] }
@@ -4618,6 +4704,7 @@
     const modeSwitchEl = document.getElementById('mode-switch');
     const modeGooPill = document.getElementById('mode-goo-pill');
     const modeGooDroplet = document.getElementById('mode-goo-droplet');
+    const modeGooLead = document.getElementById('mode-goo-lead');
     const modeButtons = document.querySelectorAll('.mode-btn');
     const navBar = document.getElementById('nav-bar');
     const flightPad = document.getElementById('flight-pad');
@@ -4632,6 +4719,7 @@
     let pillState = { x: 0, w: 0, initialized: false };
     let pillAnim = null;
     let dropletAnim = null;
+    let leadAnim = null;
     let morphEndTimer = null;
 
     function updateModeGooPill(targetBtn, animate = true) {
@@ -4642,6 +4730,7 @@
 
       if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
       if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
+      if (leadAnim) { leadAnim.cancel(); leadAnim = null; }
       if (morphEndTimer) { clearTimeout(morphEndTimer); morphEndTimer = null; }
 
       if (!animate || !pillState.initialized || typeof modeGooPill.animate !== 'function') {
@@ -4649,38 +4738,59 @@
         modeGooPill.style.width = `${nextW}px`;
         modeGooPill.style.transform = `translateX(${nextX}px)`;
         if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
+        if (modeGooLead) modeGooLead.style.opacity = '0';
         pillState = { x: nextX, w: nextW, initialized: true };
         return;
       }
 
       const prevX = pillState.x;
       const prevW = pillState.w;
-      const prevCenter = prevX + prevW * 0.5 - 12;
-      const nextCenter = nextX + nextW * 0.5 - 12;
-      const midX = (prevX + nextX) * 0.5;
-      const midW = Math.max(prevW, nextW) * 1.12;
+      const prevCenter = prevX + prevW * 0.5 - 15;
+      const nextCenter = nextX + nextW * 0.5 - 15;
+      const dir = nextCenter >= prevCenter ? 1 : -1;
+      const blobW = 40;
+      const midX = (prevCenter + nextCenter) * 0.5 - (blobW * 0.5 - 15);
 
       modeSwitchEl.classList.add('is-morphing');
 
+      // 主液體：先縮成圓水滴 -> 拉出細腰往目標滑動 -> 過衝膨脹再彈回膠囊
       pillAnim = modeGooPill.animate(
         [
-          { transform: `translateX(${prevX}px) scaleX(1) scaleY(1)`, width: `${prevW}px` },
-          { transform: `translateX(${midX}px) scaleX(1.06) scaleY(0.92)`, width: `${midW}px`, offset: 0.45 },
-          { transform: `translateX(${nextX}px) scaleX(0.98) scaleY(1.02)`, width: `${nextW}px`, offset: 0.82 },
-          { transform: `translateX(${nextX}px) scaleX(1) scaleY(1)`, width: `${nextW}px` }
+          { transform: `translateX(${prevX}px) scale(1, 1)`, width: `${prevW}px` },
+          { transform: `translateX(${prevCenter - 5}px) scale(0.92, 1.1)`, width: `${blobW}px`, offset: 0.25 },
+          { transform: `translateX(${midX}px) scale(1.26, 0.68)`, width: `${blobW + 8}px`, offset: 0.5 },
+          { transform: `translateX(${nextX - dir * 5}px) scale(1.06, 1.08)`, width: `${nextW}px`, offset: 0.8 },
+          { transform: `translateX(${nextX}px) scale(0.97, 0.96)`, width: `${nextW}px`, offset: 0.92 },
+          { transform: `translateX(${nextX}px) scale(1, 1)`, width: `${nextW}px` }
         ],
-        { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
       );
 
+      // 拖尾水滴：留在原處拉絲，再快速追上吸回主水滴
       if (modeGooDroplet) {
         dropletAnim = modeGooDroplet.animate(
           [
             { transform: `translateX(${prevCenter}px) scale(0.9)`, opacity: 1 },
-            { transform: `translateX(${(prevCenter + nextCenter) * 0.5}px) scale(1.15)`, opacity: 1, offset: 0.5 },
-            { transform: `translateX(${nextCenter}px) scale(0.55)`, opacity: 0.9, offset: 0.85 },
-            { transform: `translateX(${nextCenter}px) scale(0.4)`, opacity: 0 }
+            { transform: `translateX(${prevCenter + dir * 8}px) scale(1.12)`, opacity: 1, offset: 0.35 },
+            { transform: `translateX(${(prevCenter + nextCenter) * 0.52}px) scale(1)`, opacity: 1, offset: 0.6 },
+            { transform: `translateX(${nextCenter}px) scale(0.6)`, opacity: 0.95, offset: 0.82 },
+            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 }
           ],
-          { duration: 420, easing: 'cubic-bezier(0.32, 0.94, 0.6, 1)', fill: 'forwards' }
+          { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
+        );
+      }
+
+      // 前導小水珠：在目標位置先冒出，迎接主液體拉橋融合
+      if (modeGooLead) {
+        leadAnim = modeGooLead.animate(
+          [
+            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 },
+            { transform: `translateX(${nextCenter}px) scale(1)`, opacity: 1, offset: 0.32 },
+            { transform: `translateX(${nextCenter - dir * 8}px) scale(1.18)`, opacity: 1, offset: 0.56 },
+            { transform: `translateX(${nextCenter}px) scale(0.7)`, opacity: 0.9, offset: 0.8 },
+            { transform: `translateX(${nextCenter}px) scale(0.2)`, opacity: 0 }
+          ],
+          { duration: 760, easing: 'cubic-bezier(0.45, 0, 0.55, 1)', fill: 'forwards' }
         );
       }
 
@@ -4689,12 +4799,14 @@
         modeGooPill.style.width = `${nextW}px`;
         modeGooPill.style.transform = `translateX(${nextX}px)`;
         if (modeGooDroplet) modeGooDroplet.style.opacity = '0';
+        if (modeGooLead) modeGooLead.style.opacity = '0';
         if (pillAnim) { pillAnim.cancel(); pillAnim = null; }
         if (dropletAnim) { dropletAnim.cancel(); dropletAnim = null; }
+        if (leadAnim) { leadAnim.cancel(); leadAnim = null; }
       };
 
       pillAnim.onfinish = finishMorph;
-      morphEndTimer = setTimeout(finishMorph, 460);
+      morphEndTimer = setTimeout(finishMorph, 800);
       pillState = { x: nextX, w: nextW, initialized: true };
     }
 
@@ -4996,26 +5108,34 @@
         seaMesh.position.y = 0.2 + Math.sin(elapsed * 1.4) * 0.06;
       }
 
-      // 道路循環車流更新（貼合地形坡度＋車輪滾動＋接近步行學生自動禮讓）
+      // 道路循環車流更新（100% 鎖死真實折線＋車輪貼齊柏油頂面＋車距防追撞＋禮讓行人）
       for (const v of vehiclesList) {
-        const pt = v.curve.getPointAt(v.u);
-        const ptNext = v.curve.getPointAt((v.u + 0.008) % 1);
-        const py = getTerrainHeight(pt.x, pt.z) + 0.06;
-        const ny = getTerrainHeight(ptNext.x, ptNext.z) + 0.06;
+        const cur = v.route.sample(v.dist);
+        const nxt = v.route.sample(v.dist + 0.8);
+        const py = getTerrainHeight(cur.x, cur.z) + v.route.yOff;
+        const ny = getTerrainHeight(nxt.x, nxt.z) + v.route.yOff;
 
         let targetSpeed = v.baseSpeed;
+        // 1. 接近步行學生自動禮讓停等
         if (currentMode === 'walk') {
-          const distToKid = Math.hypot(kidState.x - pt.x, kidState.z - pt.z);
-          if (distToKid < v.halfLen + 2.8) {
+          const distToKid = Math.hypot(kidState.x - cur.x, kidState.z - cur.z);
+          if (distToKid < v.halfLen + 2.6) targetSpeed = 0;
+        }
+        // 2. 同車道防追撞（偵測前方同路線車輛距離）
+        for (const other of vehiclesList) {
+          if (other === v || other.routeKey !== v.routeKey) continue;
+          const gap = ((other.dist - v.dist) + v.route.total) % v.route.total;
+          if (gap > 0.1 && gap < v.halfLen + other.halfLen + 2.4) {
             targetSpeed = 0;
+            break;
           }
         }
         v.curSpeed += (targetSpeed - v.curSpeed) * Math.min(1, dt * 8);
-        v.u = (v.u + v.curSpeed * dt) % 1;
+        v.dist = (v.dist + v.curSpeed * dt) % v.route.total;
 
-        v.mesh.position.set(pt.x, py, pt.z);
-        v.mesh.lookAt(ptNext.x, ny, ptNext.z);
-        const wheelSpin = v.curSpeed * dt * 260;
+        v.mesh.position.set(cur.x, py, cur.z);
+        v.mesh.lookAt(nxt.x, ny, nxt.z);
+        const wheelSpin = v.curSpeed * dt * 4.2;
         for (const w of v.wheels) {
           w.rotation.x += wheelSpin;
         }
