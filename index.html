@@ -1370,6 +1370,7 @@
     ];
 
     const placedHouses = [];
+    const circleColliders = []; // 樹木、路燈、旗桿等細柱碰撞體
     const buildingColliders = [
       // 中正國小校舍、跨年晚會舞台、春聯年貨小屋（精準旋轉矩形碰撞盒 OBB）
       { x: 0, z: -3.5, hx: 3.5, hz: 1.5, yaw: 0 },
@@ -1482,7 +1483,9 @@
       // 東側大肚台地坡腳、海岸防風林與北側公園密度較高
       const inForestZone = rx > 48 || rx < -108 || rz < -55;
       if (!inForestZone && i % 4 !== 0) continue;
+      if (getMinDistToRoad(rx, rz) < 2.2) continue; // 樹木不長在柏油路中央
       const s = 0.75 + (i % 4) * 0.24;
+      circleColliders.push({ x: rx, z: rz, r: 0.45 * s });
       dummy.position.set(rx, ry + 0.65 * s, rz);
       dummy.scale.set(s, s, s);
       dummy.rotation.set(0, i * 0.7, 0);
@@ -1528,6 +1531,7 @@
       dummy.position.set(safeL.x, ry + 2.65, safeL.z);
       dummy.updateMatrix();
       lampBulbs.setMatrixAt(lIdx, dummy.matrix);
+      circleColliders.push({ x: safeL.x, z: safeL.z, r: 0.3 });
       lIdx++;
     }
     lamps.count = lIdx;
@@ -1584,6 +1588,7 @@
       if (ry < 0.7) continue;
 
       const s = 0.85 + (i % 4) * 0.12;
+      circleColliders.push({ x: rx, z: rz, r: 0.22 });
       dummy.position.set(rx, ry + 1.25 * s, rz);
       dummy.scale.set(s, s, s);
       dummy.rotation.set(0, 0, 0);
@@ -3519,8 +3524,8 @@
     kidGroup.visible = false;
     scene.add(kidGroup);
 
-    // 建築物旋轉矩形碰撞偵測（OBB 精準推離牆面，不穿牆、不卡死）
-    function resolveBuildingCollision(x, z, charRadius = 0.55) {
+    // 建築物旋轉矩形碰撞偵測（OBB）＋ 樹木／路燈／旗桿圓形碰撞偵測
+    function resolveBuildingCollision(x, z, charRadius = 0.55, checkProps = true) {
       let cx = x, cz = z;
       for (let pass = 0; pass < 3; pass++) {
         for (const b of buildingColliders) {
@@ -3545,6 +3550,23 @@
             const sinB = Math.sin(b.yaw);
             cx += pushLX * cosB - pushLZ * sinB;
             cz += pushLX * sinB + pushLZ * cosB;
+          }
+        }
+        if (checkProps) {
+          for (const c of circleColliders) {
+            const dx = cx - c.x;
+            const dz = cz - c.z;
+            const minD = c.r + charRadius;
+            const d2 = dx * dx + dz * dz;
+            if (d2 < minD * minD) {
+              const dist = Math.sqrt(d2);
+              if (dist > 0.001) {
+                cx = c.x + (dx / dist) * minD;
+                cz = c.z + (dz / dist) * minD;
+              } else {
+                cz = c.z + minD;
+              }
+            }
           }
         }
       }
@@ -4167,7 +4189,7 @@
         const vertDist = Math.sin(kidState.camPitch) * camDist;
         const rawCamX = kidState.x + Math.sin(kidState.camYaw) * horizDist;
         const rawCamZ = kidState.z + Math.cos(kidState.camYaw) * horizDist;
-        const safeCam = resolveBuildingCollision(rawCamX, rawCamZ, 0.65);
+        const safeCam = resolveBuildingCollision(rawCamX, rawCamZ, 0.65, false);
         const camX = safeCam.x;
         const camZ = safeCam.z;
         const camGround = getTerrainHeight(camX, camZ);
