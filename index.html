@@ -547,7 +547,7 @@
     <button class="quiz-launch-btn" id="quiz-launch-btn">測驗（未解鎖）</button>
     <button class="notes-btn" id="notes-btn">探險筆記與行動卡</button>
     <button class="zone-toggle-btn" id="zone-toggle-btn">分區色塊：關</button>
-    <button class="daynight-btn" id="daynight-toggle-btn">日夜：白天</button>
+    <div class="progress-badge" id="daynight-status-badge" style="pointer-events:none;">時段：白天</div>
     <button class="firework-btn" id="firework-toggle-btn">跨年煙火：關</button>
     <button class="help-btn" id="help-btn">怎麼玩？</button>
   </div>
@@ -3925,20 +3925,23 @@
       dirLight.intensity = on ? 1.32 : 1.15;
     });
 
-    const daynightToggleBtn = document.getElementById('daynight-toggle-btn');
+    const daynightStatusBadge = document.getElementById('daynight-status-badge');
     const fireworkToggleBtn = document.getElementById('firework-toggle-btn');
     const TIME_MODES = ['day', 'dusk', 'night'];
+    const TIME_PHASE_SECONDS = 45; // 每 45 秒自動循環 白天 -> 黃昏夕陽 -> 慶典夜
     let timeModeIdx = 0;
+    let timePhaseTimer = 0;
     let isFireworkOn = false;
 
     function applyTimeOfDay(mode) {
-      daynightToggleBtn.classList.remove('dusk', 'night');
       document.body.classList.toggle('night-ui', mode === 'night');
       starPoints.visible = mode === 'night';
 
       let winGlow = 0.0;
       if (mode === 'day') {
-        daynightToggleBtn.textContent = '日夜：白天';
+        daynightStatusBadge.textContent = '時段：白天';
+        daynightStatusBadge.style.background = 'rgba(255,255,255,0.94)';
+        daynightStatusBadge.style.color = '#16324a';
         scene.background.setHex(0xcde7f5);
         scene.fog.color.setHex(0xcde7f5);
         hemiLight.intensity = 0.95;
@@ -3950,8 +3953,9 @@
         festivalGlowGroup.visible = enableBloom;
         winGlow = 0.0;
       } else if (mode === 'dusk') {
-        daynightToggleBtn.textContent = '日夜：黃昏夕陽';
-        daynightToggleBtn.classList.add('dusk');
+        daynightStatusBadge.textContent = '時段：黃昏夕陽';
+        daynightStatusBadge.style.background = '#ffedd5';
+        daynightStatusBadge.style.color = '#9a3412';
         scene.background.setHex(0xf2a679);
         scene.fog.color.setHex(0xeba178);
         hemiLight.intensity = 0.72;
@@ -3963,8 +3967,9 @@
         festivalGlowGroup.visible = enableBloom;
         winGlow = 0.42;
       } else {
-        daynightToggleBtn.textContent = '日夜：慶典夜';
-        daynightToggleBtn.classList.add('night');
+        daynightStatusBadge.textContent = '時段：慶典夜';
+        daynightStatusBadge.style.background = '#1e293b';
+        daynightStatusBadge.style.color = '#fde047';
         scene.background.setHex(0x0f1b33);
         scene.fog.color.setHex(0x0f1b33);
         // 保留月光道路補光，確保學生夜間移動仍看得清地形與道路標線
@@ -3994,10 +3999,8 @@
       }
     }
 
-    daynightToggleBtn.addEventListener('click', () => {
-      timeModeIdx = (timeModeIdx + 1) % TIME_MODES.length;
-      applyTimeOfDay(TIME_MODES[timeModeIdx]);
-    });
+    // 日夜自動循環（禁止學生手動點擊切換）
+    applyTimeOfDay(TIME_MODES[timeModeIdx]);
 
     fireworkToggleBtn.addEventListener('click', () => {
       isFireworkOn = !isFireworkOn;
@@ -4019,6 +4022,14 @@
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       elapsed += dt;
+
+      // 自動日夜時間循環（每 45 秒自動切換：白天 → 黃昏夕陽 → 慶典夜）
+      timePhaseTimer += dt;
+      if (timePhaseTimer >= TIME_PHASE_SECONDS) {
+        timePhaseTimer = 0;
+        timeModeIdx = (timeModeIdx + 1) % TIME_MODES.length;
+        applyTimeOfDay(TIME_MODES[timeModeIdx]);
+      }
 
       // 水面高光與輕量波紋動畫（僅針對海面，不做全場景反射）
       if (enableWaterFx) {
