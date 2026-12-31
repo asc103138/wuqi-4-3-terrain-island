@@ -1621,10 +1621,14 @@
         if (cy < 0.8) continue;
         dummy.position.set(cx, cy + 0.58 + stack * 1.18, cz);
         dummy.scale.set(1, 1, 1);
-        dummy.rotation.set(0, (i % 3) * 0.04, 0);
+        const cyaw = (i % 3) * 0.04;
+        dummy.rotation.set(0, cyaw, 0);
         dummy.updateMatrix();
         containers.setMatrixAt(cIdx, dummy.matrix);
         containers.setColorAt(cIdx, cPal[(i + stack) % cPal.length]);
+        if (stack === 0) {
+          buildingColliders.push({ x: cx, z: cz, hx: 1.32, hz: 0.6, yaw: cyaw });
+        }
         cIdx++;
       }
       containers.count = cIdx;
@@ -1647,7 +1651,14 @@
       }
       scene.add(tetrapods);
 
-      // 3. 老街與社區綠籬行道灌木（取代積木棒）
+      // 3. 港區風機底座與摩天輪基座碰撞
+      for (const tz of [-52, -24, 18]) {
+        buildingColliders.push({ x: -116, z: tz, hx: 0.5, hz: 0.5, yaw: 0 });
+      }
+      if (ferris) {
+        buildingColliders.push({ x: ferris.x, z: ferris.z, hx: 1.5, hz: 1.2, yaw: 0 });
+      }
+      // 3b. 老街與社區綠籬行道灌木（取代積木棒）
       const sGeo = new THREE.DodecahedronGeometry(0.42, 0);
       const sMat = new THREE.MeshStandardMaterial({ color: 0x3b7d47, roughness: 0.92, flatShading: true });
       const streetProps = new THREE.InstancedMesh(sGeo, sMat, 90);
