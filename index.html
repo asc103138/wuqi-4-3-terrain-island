@@ -2835,29 +2835,11 @@
       dragonBoat.rotation.y = 0.4;
       scene.add(dragonBoat);
 
-      // [ecological-riverside-design] 梧棲大排自然砌石護岸 + 兩座人行便橋 + 龍舟木頭碼頭
-      const stoneGeo = new THREE.DodecahedronGeometry(0.42, 0);
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.92, flatShading: true });
-      const riverStones = new THREE.InstancedMesh(stoneGeo, stoneMat, 36);
-      let stIdx = 0;
-      for (let i = 0; i < 18; i++) {
-        const sx = -72 + i * 2.2;
-        for (const szOff of [-2.2, 2.2]) {
-          const sz = -18 + szOff + (i % 2) * 0.4;
-          const sy = getTerrainHeight(sx, sz);
-          dummy.position.set(sx, sy + 0.15, sz);
-          dummy.scale.set(1.1 + (i % 3) * 0.25, 0.75, 1.0);
-          dummy.rotation.set(0, i * 0.8, 0);
-          dummy.updateMatrix();
-          riverStones.setMatrixAt(stIdx++, dummy.matrix);
-        }
-      }
-      riverStones.count = stIdx;
-      scene.add(riverStones);
-
-      // 兩座跨河人行木便橋（梧棲大排 -68,-18 與 龍舟旁 12,28）
+      // （已移除會橫跨臨港路四段與穿過民宅的舊硬編碼砌石與 (-68,-18) 木便橋；道路與水溝交界統一由自動涵洞橋護欄呈現）
+      // 保留龍舟旁小型觀賞木棧道（確認避開所有道路）
       const bridgeWoodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85, flatShading: true });
-      for (const [bx, bz, rotY] of [[-68, -18, 0.2], [12, 29.5, 0.4]]) {
+      for (const [bx, bz, rotY] of [[12, 29.5, 0.4]]) {
+        if (getMinDistToRoad(bx, bz) < 3.0) continue;
         const by = getTerrainHeight(bx, bz);
         const br = new THREE.Group();
         const deck = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 4.4), bridgeWoodMat);
