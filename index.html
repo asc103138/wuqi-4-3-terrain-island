@@ -4843,38 +4843,57 @@
       tailGroup.add(fGroup);
     }
 
-    // 雙翼（對齊四面圖：內側深藍覆羽 → 中段鋸齒純白羽帶 → 外側 6 片分層鮮紅初級飛羽）
+    // 雙翼（三段式關節：肩關節深藍覆羽 → 腕關節鋸齒白帶 → 羽尖 6 片錐形鮮紅初級飛羽，具自然相位差波浪拍動）
     function createFlagWing(side) {
       const pivot = new THREE.Group();
       pivot.position.set(side * 0.36, 0.16, -0.14);
 
-      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.13, 0.62), flagBlueMat);
-      shoulder.position.set(side * 0.35, 0.02, 0.02);
+      const shoulder = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.6), flagBlueMat);
+      shoulder.position.set(side * 0.32, 0.02, 0.02);
       shoulder.rotation.y = side * -0.14;
       pivot.add(shoulder);
 
-      // 內層藍羽覆蓋條＋白羽鋸齒斜帶
       for (let i = 0; i < 4; i++) {
-        const bF = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.18), flagBlueMat);
-        bF.position.set(side * (0.52 + i * 0.05), 0.01, -0.16 + i * 0.15);
-        bF.rotation.y = side * (-0.18 - i * 0.04);
+        const bF = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.095, 0.18), flagBlueMat);
+        bF.position.set(side * (0.46 + i * 0.04), 0.01, -0.16 + i * 0.15);
+        bF.rotation.y = side * (-0.16 - i * 0.04);
         pivot.add(bF);
-
-        const wF = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.11, 0.21), flagWhiteMat);
-        wF.position.set(side * (0.76 + i * 0.04), 0.015, -0.1 + i * 0.17);
-        wF.rotation.y = side * (-0.22 - i * 0.06);
-        pivot.add(wF);
       }
 
-      // 外側 6 片層疊展開鮮紅飛羽
+      // 腕關節（中段白色鋸齒羽帶，延遲肩部拍動產生柔韌彎折）
+      const midPivot = new THREE.Group();
+      midPivot.position.set(side * 0.6, 0.03, 0.02);
+      for (let i = 0; i < 4; i++) {
+        const wF = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.21), flagWhiteMat);
+        wF.position.set(side * (0.14 + i * 0.035), 0.01, -0.14 + i * 0.16);
+        wF.rotation.y = side * (-0.2 - i * 0.06);
+        midPivot.add(wF);
+      }
+
+      // 羽尖段（6 片獨立擺動、逐漸收尖的層疊鮮紅飛羽）
+      const tipPivot = new THREE.Group();
+      tipPivot.position.set(side * 0.28, 0.015, 0.01);
+      const redFeathers = [];
       for (let f = 0; f < 6; f++) {
-        const len = 1.05 - f * 0.095;
-        const feather = new THREE.Mesh(new THREE.BoxGeometry(len, 0.075, 0.17), flagRedMat);
-        feather.position.set(side * (1.25 - f * 0.07), 0.035 - f * 0.008, -0.02 + f * 0.13);
-        feather.rotation.y = side * (-0.18 - f * 0.095);
-        pivot.add(feather);
+        const fGrp = new THREE.Group();
+        fGrp.position.set(side * 0.02, 0.01 - f * 0.008, -0.06 + f * 0.125);
+        const len = 1.06 - f * 0.095;
+        const inner = new THREE.Mesh(new THREE.BoxGeometry(len * 0.62, 0.068, 0.16), flagRedMat);
+        inner.position.set(side * (len * 0.3), 0, 0);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.082, len * 0.42, 4), flagRedMat);
+        tip.rotation.z = side * -Math.PI / 2;
+        tip.scale.set(0.45, 1, 1.0);
+        tip.position.set(side * (len * 0.8), 0, 0);
+        fGrp.add(inner, tip);
+        fGrp.rotation.y = side * (-0.14 - f * 0.09);
+        fGrp.rotation.z = side * (0.08 + f * 0.025);
+        redFeathers.push(fGrp);
+        tipPivot.add(fGrp);
       }
 
+      midPivot.add(tipPivot);
+      pivot.add(midPivot);
+      pivot.userData = { side, midPivot, tipPivot, redFeathers };
       return pivot;
     }
     const leftWingPivot = createFlagWing(-1);
@@ -5926,13 +5945,33 @@
         const groundY = getTerrainHeight(birdState.x, birdState.z);
         birdState.y = THREE.MathUtils.clamp(birdState.y + vertInput * 12 * dt, groundY + 2.0, 75);
 
-        birdGroup.position.set(birdState.x, birdState.y, birdState.z);
+        // 身體律動＋轉彎側傾＋升降仰俯
+        const wPhase = elapsed * 8.2;
+        const bobY = Math.sin(wPhase - 0.35) * 0.16;
+        birdGroup.position.set(birdState.x, birdState.y + bobY, birdState.z);
+        birdGroup.rotation.order = 'YXZ';
         birdGroup.rotation.y = birdState.yaw;
+        const targetBank = THREE.MathUtils.clamp(-turnInput * 0.34, -0.34, 0.34);
+        const targetPitch = THREE.MathUtils.clamp(vertInput * 0.22, -0.22, 0.22);
+        birdGroup.rotation.z += (targetBank - birdGroup.rotation.z) * Math.min(1, dt * 8);
+        birdGroup.rotation.x += (targetPitch - birdGroup.rotation.x) * Math.min(1, dt * 8);
 
-        // 翅膀拍動
-        const flap = Math.sin(elapsed * 10) * 0.55;
-        leftWingPivot.rotation.z = flap;
-        rightWingPivot.rotation.z = -flap;
+        // 三段式關節柔軟波浪拍翼（肩 → 腕 → 各片飛羽依序延遲彎折）
+        const shoulderWave = Math.sin(wPhase) * 0.44 + 0.08;
+        const midWave = Math.sin(wPhase - 0.65) * 0.34 + 0.06;
+        const tipWave = Math.sin(wPhase - 1.15) * 0.26 + 0.04;
+        for (const wp of [leftWingPivot, rightWingPivot]) {
+          const s = wp.userData.side;
+          wp.rotation.z = -s * shoulderWave;
+          wp.rotation.x = Math.cos(wPhase) * 0.08;
+          wp.userData.midPivot.rotation.z = -s * midWave;
+          wp.userData.tipPivot.rotation.z = -s * tipWave;
+          wp.userData.redFeathers.forEach((rf, idx) => {
+            rf.rotation.z = s * (0.06 + idx * 0.02 - Math.sin(wPhase - 1.35 - idx * 0.14) * 0.16);
+          });
+        }
+        // 尾羽隨拍翼微微上下扇動
+        tailGroup.rotation.x = 0.08 + Math.sin(wPhase - 0.85) * 0.12;
 
         // 鏡頭後方跟隨，避免穿入地形（適中距離看清國旗小鳥羽毛紋理）
         const desiredCam = new THREE.Vector3(
